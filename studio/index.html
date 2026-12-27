@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tree studio · Chamber Atlas</title>
+<meta name="description" content="Draw a properly three-edge-coloured tree, walk its chambers and calculate the topology of its flag complex.">
+<link rel="stylesheet" href="style.css">
+<script defer src="math.js"></script><script defer src="view.js"></script><script defer src="studio.js"></script>
+</head><body>
+<header><div class="wrap bar">
+<a class="brand" href="../index.html" aria-label="Chamber Atlas home"><svg width="35" height="37" viewBox="0 0 36 38" fill="none" stroke="#152d48" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path fill="#dcecfb" d="M18 2 33 11V28L18 36 3 28V11Z"/><path fill="#ffce50" d="M3 11 18 2 33 11 18 19Z"/><path d="M3 11 18 19 33 11M18 19V36M3 28 18 19 33 28"/><circle cx="18" cy="19" r="3" fill="white"/></svg><span>Chamber Atlas</span></a>
+<span class="slash">/</span><h1>Tree studio</h1>
+<div class="end"><button id="guideBtn" class="link">Guide</button>
+<button id="share" class="dark"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>Copy link</button></div>
+</div></header>
+<main class="wrap">
+<section class="card editor">
+<div class="row heading"><h2>Draw a tree</h2><button id="new" class="border"><b>＋</b> New tree</button></div>
+<div class="row load"><select id="example" aria-label="Load an example">
+<option value="" disabled>Custom tree</option><option value="star">Four-vertex star</option><option value="path">Four-vertex path</option><option value="double" selected>Double star</option><option value="comb">Eight-vertex comb</option><option value="fano">Fano plane tree</option><option value="twig">Five-vertex branch</option>
+<option value="big">Twelve-vertex tree</option>
+<optgroup label="Exceptional paths"><option value="ip">Path 1231</option><option value="flag">Path 123121321</option></optgroup></select>
+<span id="vertices"></span>
+<button id="undo" class="square" title="Undo edit" aria-label="Undo edit"><svg viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h11a6 6 0 0 1 0 12h-2"/></svg></button>
+<button id="redo" class="square" title="Redo edit" aria-label="Redo edit"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6M21 10H10a6 6 0 0 0 0 12h2"/></svg></button></div>
+<div class="row tools" aria-label="Drawing tools">
+<button data-tool="auto" aria-pressed="true" title="Choose a free colour automatically">Auto</button>
+<button data-tool="0" aria-pressed="false" class="a" aria-label="Draw red, colour 1"><i></i>1</button>
+<button data-tool="1" aria-pressed="false" class="b" aria-label="Draw blue, colour 2"><i></i>2</button>
+<button data-tool="2" aria-pressed="false" class="c" aria-label="Draw green, colour 3"><i></i>3</button>
+<span class="rule"></span><button data-tool="drag" aria-pressed="false" aria-label="Reposition vertices" title="Reposition vertices"><svg viewBox="0 0 24 24"><path d="M3 12h18M12 3v18M6 9l-3 3 3 3m12-6 3 3-3 3M9 6l3-3 3 3m-6 12 3 3 3-3"/></svg><span>Move</span></button>
+<button data-tool="erase" aria-pressed="false" aria-label="Erase a leaf" title="Erase a leaf"><svg viewBox="0 0 24 24"><path d="m3 13 10-10 8 8-9 10H9l-6-6Z M8 8l8 8m-4 5h10"/></svg><span>Erase</span></button></div>
+<div class="board"><svg role="group" id="tree" viewBox="0 0 540 330" aria-label="Editable tree. Drag outwards from a vertex or select a vertex and choose an empty spot."><g id="edges"></g><g id="ghost"></g><g id="nodes"></g><g id="tokens"></g></svg></div>
+<div class="notice" role="status" id="note"></div>
+<div class="gen"><h3>Generators</h3><div id="cycles"></div></div>
+</section>
+<section class="card result">
+<div id="waiting" hidden><div class="sample"><svg viewBox="0 0 130 106"><path d="M65 47V12" stroke="#d23c34"/><path d="M65 47 14 88" stroke="#1b64cc"/><path d="M65 47 116 88" stroke="#008464"/><g fill="white" stroke="#152d48"><circle cx="65" cy="47" r="10"/><circle cx="14" cy="88" r="10"/><circle cx="65" cy="12" r="10"/><circle cx="116" cy="88" r="10"/></g></svg></div>
+<h2 id="waitTitle">Use all three colours</h2><p id="missing"></p></div>
+<div id="output" hidden>
+<div class="row heading"><div><div id="surfaceKind"></div><h2 id="surface" aria-live="polite"></h2></div><div class="end">
+<a class="link" id="model" hidden>3D model ↗</a><button class="border" id="whyBtn">Calculation</button></div></div>
+<div class="stats" id="stats"></div>
+<div class="warning" id="exception" hidden></div>
+<div class="row nav"><div class="seg">
+<button data-mode="local" aria-pressed="true" id="local">Close-up</button><button data-mode="grid" aria-pressed="false" id="grid">Overview</button><button data-mode="table" aria-pressed="false" id="table">Table</button>
+</div><div class="keyActions"><button id="jumpBtn" class="link">Go to #</button><button id="csv" class="link" title="Export chamber adjacencies">CSV ↓</button></div></div>
+<div id="views">
+<div id="objects" class="row"></div>
+<div id="diagram"></div>
+<div id="rows" hidden></div>
+<div id="below"><p id="info"></p><div id="pager" hidden>
+<button id="prev" class="square" aria-label="Previous page">‹</button><span id="page"></span><button id="next" class="square" aria-label="Next page">›</button></div></div>
+</div>
+<div id="walk">
+<div class="row"><h3><span class="gold"></span><span id="current"></span></h3><button id="reset" class="link">Reset walk</button></div>
+<div class="moves"><button class="a" id="move0"><b>1</b><span>Move 1</span></button><button class="b" id="move1"><b>2</b><span>Move 2</span></button><button class="c" id="move2"><b>3</b><span>Move 3</span></button></div>
+</div>
+</div>
+</section>
+</main>
+<dialog id="modal" aria-labelledby="modalName"><div class="row heading"><h2 id="modalName"></h2><button class="square" id="close" aria-label="Close">×</button></div><div id="content"></div></dialog>
+<template id="guide">
+<h3>Start with a single vertex</h3>
+<p>Choose <b>New tree</b>. Drag from the vertex to empty space three times. In Auto mode the three edges take different colours. You’ve made the torus. Add one more leaf to see how quickly the topology changes.</p>
+<p>You can also select a vertex, then tap empty space. The numbered tools pick a colour. Tap an existing edge with a colour to recolour it, or use <b>Auto</b> to cycle through its allowed colours. Crossings without a dot do not join edges. Use <b>Move</b> to reposition a vertex or <b>Erase</b> to remove a leaf. Undo and redo apply to the drawing.</p>
+<h3>Read the diagram</h3>
+<p>Each chamber is a triangle of three incident objects A, B and C. Press <b>1</b>, <b>2</b> or <b>3</b> to swap every pair of tokens joined by the corresponding colour. The gold chamber crosses the side opposite the object of that type. The generators list the original vertex positions. Reset the walk to see the starting numbers.</p>
+<p>Pick A, B or C to centre its residue. The coloured links join chamber centres. An outer triangle is the neighbour across the boundary. Selecting it opens the next residue. Repeated labels across cuts refer to the same chamber or object.</p>
+<p>For a long residue, the close-up shows five consecutive triangles. <b>Overview</b> pages through whole residues for regular systems with at most 12,000 chambers and suitably short cycles. <b>Table</b> and <b>Go to #</b> work at every size. Chamber numbers are local to the studio. On large systems or exceptional paths, objects are named as they first appear.</p>
+<h3>When is there a surface?</h3>
+<p>A branch guarantees a regular hypertope. Some paths have four flags through a panel. For these the studio shows all possible neighbours and explains the obstruction under <b>Calculation</b>. The three move buttons still apply the original colour swaps.</p>
+<p>The editor accepts up to 32 vertices. Computation takes place in this tab. The link encodes the drawing and current chamber. The CSV contains all rows up to 12,000 chambers and a window of rows for larger systems.</p>
+</template>
+</body></html>

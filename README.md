@@ -4,6 +4,14 @@
 
 Each coloured tree gives three moves. Choose a surface, press **1**, **2** or **3**, and follow the numbered tokens and the gold chamber together.
 
+## [Draw your own tree](https://rdelaby.github.io/chamber-atlas/studio/index.html)
+
+Start with **New tree**. Drag three edges from the central dot using Auto. The studio builds the 24 chambers on the torus. Extend one leaf with a new colour, then watch the surface calculation change. Use **Calculation** for the pair orders, object counts, Euler characteristic and orientation test. **Copy link** preserves the tree and selected chamber.
+
+The editor supports up to 32 vertices. A deterministic Schreier–Sims calculation tracks permutation order and word parity. A mixed-radix index lets you visit any chamber without enumerating the group. In regular systems with up to 12,000 chambers, Overview indexes entire two-colour cycles for residues of length at most 18. Larger systems still have exact counts, a local walk and a paged adjacency table. CSV exports the full table up to 12,000 flags and a page above that limit.
+
+The path test distinguishes the full coset geometry from the triangulation obtained by gluing only generator edges. For instance, path 1231 has four chambers at panels missing type A. Path 123121321 has two chamber orbits and four chambers at each panel. In both cases the studio shows all the actual neighbours and reports that the flag complex is not a surface.
+
 ## What to try
 
 1. Compare the [path](https://rdelaby.github.io/chamber-atlas/explore/index.html#sphere) and the [star](https://rdelaby.github.io/chamber-atlas/explore/index.html#torus). The same group of order 24 acts on two different surfaces.
