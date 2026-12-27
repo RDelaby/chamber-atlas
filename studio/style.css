@@ -2,7 +2,7 @@
 @font-face{font-family:DM;src:url(../dm-bold.ttf) format("truetype");font-weight:700;font-display:swap}
 :root{--ink:#152d48;--sub:#4c657e;--line:#d6e0e9;--soft:#f0f5fa;--gold:#ffca48;--red:#cf3c34;--blue:#1b64cc;--green:#008464}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;color:var(--ink);font:16px/1.45 DM,Arial,sans-serif;background:#f4f7fb}
+html{scrollbar-gutter:stable}body{margin:0;color:var(--ink);font:16px/1.45 DM,Arial,sans-serif;background:#f4f7fb}
 button,input,select{font:inherit;color:inherit}button,select{cursor:pointer;touch-action:manipulation}
 button,a{transition:background .12s,border-color .12s,color .12s}
 button{border:1px solid transparent;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;padding:0 12px;min-height:36px;font-size:14px;font-weight:700;line-height:1.15;white-space:nowrap}

@@ -77,10 +77,13 @@ function choose(next){
  drawTree();note()
 }
 function pushHistory(before){past.push(before);if(past.length>120)past.shift();future=[]}
+function unpin(){
+ if(location.hash.startsWith('#t='))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+}
 function apply(next,record=true){
  if(record)pushHistory(doc);
  doc=next;anchor=-1;last=-1;gesture=null;$('ghost').innerHTML='';
- if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ unpin()
  compute()
 }
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -142,7 +145,7 @@ tree.onpointerup=e=>{
  if(tool==='drag'){
    if(v<0||!dragged){note('Drag a numbered vertex to its new position.');return}
    if(nearest(p,v)!==-1){note('Leave some space between vertices.',true);return}
-   pushHistory(copy(doc));doc.p[v]=p;drawTree();drawInfo();return
+   pushHistory(copy(doc));unpin();doc.p[v]=p;drawTree();drawInfo();return
  }
  if(v>=0){if(dragged)grow(v,p);else selectVertex(v)}
  else if(k>=0)recolour(k);
@@ -204,6 +207,7 @@ function compute(start=0n){
 }
 function visit(to){
  if(!s||to<0n||to>=s.count)return;
+ if(to!==id)unpin();
  const old=s.flag(id);last=old.next.findIndex(a=>a[0]===to);id=to;
  drawTree(old.v);render(true)
 }
@@ -292,6 +296,7 @@ function shared(){
 }
 async function share(){
  const url=location.href.split('#')[0]+'#t='+btoa(JSON.stringify([doc.p,doc.e,String(id)]));
+ try{history.replaceState(null,'',url)}catch{}
  try{
    await navigator.clipboard.writeText(url);
    if(!$('share').dataset.original)$('share').dataset.original=$('share').innerHTML;
@@ -317,7 +322,7 @@ $('example').onchange=e=>{let ex=examples[e.target.value];if(ex){choose('auto');
 $('undo').onclick=()=>{if(past.length){future.push(doc);apply(past.pop(),false)}};
 $('redo').onclick=()=>{if(future.length){past.push(doc);apply(future.pop(),false)}};
 $('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
-$('reset').onclick=()=>{if(s){last=-1;id=0n;drawTree();render(true)}};
+$('reset').onclick=()=>{if(s){unpin();last=-1;id=0n;drawTree();render(true)}};
 $('whyBtn').onclick=()=>{if(s)modal('The calculation',mathNotes(s))};
 $('guideBtn').onclick=()=>modal('Using the tree studio',$('guide').innerHTML);
 $('jumpBtn').onclick=jump;$('share').onclick=share;$('csv').onclick=csv;
@@ -339,7 +344,8 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('resize',()=>{clearTimeout(layoutTimer);layoutTimer=setTimeout(()=>{if(mode==='grid')render(true)},100)});
 function init(){
- let a;try{a=shared()}catch{compute();note('This link is invalid. The double star is shown instead.',true);return}
+ let a;try{a=shared()}catch{doc=copy(examples.double);compute();note('This link is invalid. The double star is shown instead.',true);return}
  if(a){doc=a.doc;compute(a.id)}else compute()
 }
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#t=')){pushHistory(doc);choose('auto');init()}});
 init();
