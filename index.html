@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Explore five chamber systems from coloured trees, from the tetrahedron to the Fano plane. Follow the construction of a map on the sphere and a hypermap on the torus.">
+<title>Chamber Atlas · From coloured trees to chambers</title>
+<link rel="preload" href="./dm.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:DM;src:url(./dm.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:DM;src:url(./dm-bold.ttf) format("truetype");font-weight:600 1000;font-display:swap}
+:root{--ink:#152d48;--sub:#4c657e;--line:#d6e0e9;--blue:#1b64cc;--red:#d23c34;--green:#008464;--gold:#ffca48}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.48 DM,Arial,sans-serif;background:#fff}
+h1,h2,p{margin:0}
+svg,img,video{display:block}
+a{color:inherit;text-decoration:none}
+a:focus-visible,video:focus-visible{outline:3px solid #2974dd;outline-offset:5px;border-radius:6px}
+.wrap{width:min(1232px,90%);margin-inline:auto}
+header{border-bottom:1px solid var(--line);background:#fff}
+header .wrap,nav,.brand,.intro,.caption,.film .wrap{display:flex;align-items:center}
+header .wrap{justify-content:space-between;gap:20px;min-height:76px}
+.brand{font-size:clamp(21px,1.9vw,26px);font-weight:740;letter-spacing:-.045em;gap:11px;line-height:1.15;white-space:nowrap}
+nav{gap:clamp(20px,3vw,40px);font-size:15px;color:#425b74;font-weight:650}
+nav a{padding:10px 0}
+nav a:hover,.item:hover h2,.item:focus-visible h2{color:#145cac;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1.5px}
+.intro{justify-content:space-between;gap:35px;padding:clamp(35px,4vw,55px) 0 clamp(27px,2.7vw,39px)}
+h1{font-size:clamp(36px,3.8vw,54px);line-height:1.08;letter-spacing:-.055em;font-weight:725;text-wrap:balance}
+.intro p{font-size:clamp(16px,1.34vw,18px);max-width:29em;color:var(--sub);line-height:1.5}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,3.5vw,47px) clamp(20px,2.3vw,34px);padding-bottom:clamp(42px,5vw,72px)}
+.item{display:block;min-width:0}
+.figure{position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;aspect-ratio:1.37;border-radius:13px;background:radial-gradient(ellipse at 42% 34%,#fdfefe 0%,#f3f7fc 70%,#e9eff6 100%);box-shadow:inset 0 0 0 1px #e2eaf3;transition:box-shadow .22s}
+.figure:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(#91a8bc42 .85px,transparent 1px) 50% 50%/20px 20px;mask-image:linear-gradient(180deg,#0003,black 30%,black 75%,#0003)}
+.figure img,.figure>svg{position:absolute;inset:0;height:100%;width:100%;object-fit:contain;transition:transform .32s ease}
+.item:hover .figure,.item:focus-visible .figure{box-shadow:inset 0 0 0 1.5px #adbed1}
+.item:hover .figure img,.item:hover .figure>svg,.item:focus-visible .figure img,.item:focus-visible .figure>svg{transform:scale(1.035)}
+.caption{margin-top:15px;justify-content:space-between;gap:6px}
+.caption h2{font-size:clamp(22px,1.91vw,27px);line-height:1.18;letter-spacing:-.04em;font-weight:715}
+.caption p{margin-top:5px;color:var(--sub);font-size:15px;line-height:1.4;letter-spacing:-.012em}
+.caption svg{width:clamp(66px,6.6vw,90px);height:auto;flex-shrink:0}
+.mini{stroke-width:4;stroke-linecap:round;fill:none}
+.mini circle{fill:white;stroke:var(--ink);stroke-width:1.9}
+.r{stroke:var(--red)}.b{stroke:var(--blue)}.g{stroke:var(--green)}
+.film{background:#f3f7fc;border-top:1px solid #dce5ef}
+.film .wrap{justify-content:space-between;gap:6%;padding-block:clamp(42px,5.6vw,78px)}
+.film article{flex:1}
+.film h2{font-size:clamp(30px,3vw,42px);line-height:1.13;letter-spacing:-.045em;font-weight:720}
+.film p{font-size:clamp(16px,1.32vw,18px);line-height:1.55;color:var(--sub);margin-top:16px;max-width:30em}
+.film strong{font-weight:690}
+.film .red{color:#b63029}.film .blue{color:#1459b4}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;background:var(--ink);font-weight:685;font-size:16px;line-height:1.25;color:white;border-radius:9px;margin-top:24px;transition:background .18s}
+.action:hover{background:#244865}
+.reel{width:55%;margin:0;min-width:0}
+video{width:100%;aspect-ratio:16/9;border:1px solid #d7e1eb;border-radius:12px;background:white;box-shadow:0 10px 35px #152d480d}
+figcaption{padding:10px 2px 0;color:var(--sub);font-size:14px;display:flex;gap:16px;align-items:baseline;justify-content:space-between}
+figcaption a{font-weight:650;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@media(min-width:1001px) and (max-width:1170px){.wrap{width:93%}.caption p{font-size:14px}.caption svg{width:63px}.intro p{max-width:27em}}
+@media(max-width:1000px){
+ .intro{display:block;padding:32px 0 26px}
+ .intro p{margin-top:12px;max-width:45em}
+ .gallery{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:27px}
+ .caption svg{width:75px}
+ .film .wrap{gap:4%}.reel{width:51%}.film p{margin-top:12px}.action{margin-top:18px}
+}
+@media(max-width:790px){
+ .wrap{width:92%}.gallery{gap:30px 19px}.caption p{font-size:14px}.caption svg{width:62px}
+ header .wrap{gap:12px;min-height:65px}nav{gap:17px;font-size:14px}
+ .brand{gap:8px}.brand svg{width:31px;height:34px}
+ .film .wrap{align-items:flex-start;flex-direction:column;gap:28px}.reel{width:100%}.film p{max-width:42em}
+}
+@media(max-width:660px){
+ header .wrap{flex-direction:column;gap:3px;align-items:flex-start;padding:15px 0 3px}
+ nav{width:100%;justify-content:space-between;gap:10px;font-size:14px}
+ .caption svg{display:none}.caption{margin-top:11px}.gallery{column-gap:14px}.caption h2{font-size:21px}
+ .intro{padding-top:27px}h1{font-size:clamp(32px,7vw,39px)}
+}
+@media(max-width:535px){
+ .wrap{width:89%}nav{font-size:13px;gap:5px}
+ .gallery{grid-template-columns:minmax(0,1fr);row-gap:30px}
+ .figure{aspect-ratio:1.42}
+ .caption svg{display:block;width:75px}.caption h2{font-size:23px}
+ .caption p{font-size:15px}.intro p{margin-top:10px}.film .wrap{gap:24px}
+ .action{width:100%}
+}
+@media(max-width:400px){.wrap{width:91%}.caption svg{width:60px}.caption p{font-size:14px}nav{font-size:12px}.caption h2{font-size:21px}}
+@media(max-width:350px){.caption svg{display:none}.short{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.figure img,.figure>svg{transform:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="brand" href="./index.html" aria-label="Chamber Atlas home">
+   <svg width="36" height="38" viewBox="0 0 36 38" fill="none" stroke="#152d48" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+    <path fill="#dcecfb" d="M18 2 33 11V28L18 36 3 28V11Z"/><path fill="#ffce50" d="M3 11 18 2 33 11 18 19Z"/><path d="M3 11 18 19 33 11M18 19V36M3 28 18 19 33 28"/><circle cx="18" cy="19" r="3" fill="white"/>
+   </svg>Chamber Atlas
+  </a>
+  <nav aria-label="Atlas">
+   <a href="#systems">Chamber systems</a>
+   <a href="#construction">Maps<span class="short"> &amp; hypermaps</span></a>
+   <a href="./diagrams/index.html">2D diagrams</a>
+  </nav>
+ </div>
+</header>
+<main>
+ <section class="wrap" id="systems" aria-labelledby="title">
+  <div class="intro">
+   <h1 id="title">From trees to chambers</h1>
+   <p>Each coloured tree encodes three moves. Open an example to follow the gold chamber as you swap the pairs of labels joined by one colour.</p>
+  </div>
+  <div class="gallery">
+   <a class="item" href="./explore/index.html#sphere">
+    <div class="figure"><img src="./media/sphere.png" alt="The subdivided faces of a tetrahedron projected onto a sphere." width="500" height="400" fetchpriority="high"></div>
+    <div class="caption">
+     <div><h2>Sphere</h2><p>Four-vertex path · 24 chambers</p></div>
+     <svg class="mini" viewBox="0 0 90 52" aria-hidden="true">
+      <path class="r" d="M7 26H32"/><path class="b" d="M32 26H58"/><path class="g" d="M58 26H83"/>
+      <circle cx="7" cy="26" r="4.3"/><circle cx="32" cy="26" r="4.3"/><circle cx="58" cy="26" r="4.3"/><circle cx="83" cy="26" r="4.3"/>
+     </svg>
+    </div>
+   </a>
+   <a class="item" href="./explore/index.html#torus">
+    <div class="figure"><img src="./media/torus.png" alt="The triangular chamber system wrapped around a torus." width="500" height="400"></div>
+    <div class="caption">
+     <div><h2>Torus</h2><p>Four-vertex star · 24 chambers</p></div>
+     <svg class="mini" viewBox="0 0 90 52" aria-hidden="true">
+      <path class="r" d="M45 6V30"/><path class="b" d="M45 30L15 45"/><path class="g" d="M45 30L75 45"/>
+      <circle cx="45" cy="6" r="4.3"/><circle cx="45" cy="30" r="4.3"/><circle cx="15" cy="45" r="4.3"/><circle cx="75" cy="45" r="4.3"/>
+     </svg>
+    </div>
+   </a>
+   <a class="item" href="./explore/index.html#double">
+    <div class="figure"><img src="./media/double.png" alt="Forty-eight chambers on a surface with three handles." width="500" height="400"></div>
+    <div class="caption">
+     <div><h2>Genus 3</h2><p>Double star · 48 chambers</p></div>
+     <svg class="mini" viewBox="0 0 90 52" aria-hidden="true">
+      <path class="r" d="M11 10H45M11 42H45"/><path class="b" d="M45 10H79M45 42H79"/><path class="g" d="M45 10V42"/>
+      <circle cx="11" cy="10" r="4.3"/><circle cx="45" cy="10" r="4.3"/><circle cx="79" cy="10" r="4.3"/><circle cx="11" cy="42" r="4.3"/><circle cx="45" cy="42" r="4.3"/><circle cx="79" cy="42" r="4.3"/>
+     </svg>
+    </div>
+   </a>
+   <a class="item" href="./comb/index.html">
+    <div class="figure"><img src="./media/comb.png" alt="Chamber system of the eight-vertex comb." width="500" height="400"></div>
+    <div class="caption">
+     <div><h2>Genus 9</h2><p>Eight-vertex comb · 128 chambers</p></div>
+     <svg class="mini" viewBox="0 0 90 52" aria-hidden="true">
+      <path class="b" d="M7 12H32M58 12H83"/><path class="r" d="M32 12H58"/><path class="g" d="M7 12V40M32 12V40M58 12V40M83 12V40"/>
+      <circle cx="7" cy="12" r="4.1"/><circle cx="32" cy="12" r="4.1"/><circle cx="58" cy="12" r="4.1"/><circle cx="83" cy="12" r="4.1"/><circle cx="7" cy="40" r="4.1"/><circle cx="32" cy="40" r="4.1"/><circle cx="58" cy="40" r="4.1"/><circle cx="83" cy="40" r="4.1"/>
+     </svg>
+    </div>
+   </a>
+   <a class="item" href="./fano/index.html">
+    <div class="figure"><img src="./media/fano.png" alt="The Fano plane and its chamber system." width="500" height="400"></div>
+    <div class="caption">
+     <div><h2>Fano plane</h2><p>Seven-vertex tree · 168 chambers</p></div>
+     <svg class="mini" viewBox="0 0 90 52" aria-hidden="true">
+      <path class="r" d="M6 6L25 16M45 22L65 16"/><path class="b" d="M65 16L84 6M45 22V34"/><path class="g" d="M25 16L45 22M45 34V46"/>
+      <circle cx="6" cy="6" r="3.9"/><circle cx="25" cy="16" r="3.9"/><circle cx="45" cy="22" r="3.9"/><circle cx="65" cy="16" r="3.9"/><circle cx="84" cy="6" r="3.9"/><circle cx="45" cy="34" r="3.9"/><circle cx="45" cy="46" r="3.9"/>
+     </svg>
+    </div>
+   </a>
+   <a class="item" href="./diagrams/index.html">
+    <div class="figure">
+     <svg viewBox="-172 -137.6 344 275.2" role="img" aria-label="A flat hexagonal diagram of the 24 chambers on the torus, with the two graphs superimposed.">
+      <defs>
+       <g id="mesh">
+        <path d="M0 0H136L68 -117.779M34 -58.89H102L68 0L34 -58.89" fill="none" stroke="#485f78" stroke-width="1.55" stroke-linejoin="round"/>
+       </g>
+       <g id="links" fill="none" stroke-width="2.9" stroke-linecap="round">
+        <path d="M34 -19.63L68 -39.26 102 -19.63V19.63M34 -19.63V19.63M68 -39.26V-78.52" stroke="white" stroke-width="5.6"/>
+        <path d="M34 -19.63L68 -39.26M102 -19.63V19.63" stroke="#d23c34"/>
+        <path d="M68 -39.26L102 -19.63M34 -19.63V19.63" stroke="var(--one)"/>
+        <path d="M68 -39.26V-78.52" stroke="var(--two)"/>
+        <g fill="#152d48" stroke="white" stroke-width="1.4">
+         <circle cx="34" cy="-19.63" r="4.2"/><circle cx="68" cy="-39.26" r="4.2"/><circle cx="102" cy="-19.63" r="4.2"/><circle cx="68" cy="-78.52" r="4.2"/>
+        </g>
+        <circle cx="102" cy="-58.89" r="6.4" fill="#d23c34" stroke="white" stroke-width="1.7"/>
+        <circle cx="68" r="6.4" fill="var(--two)" stroke="white" stroke-width="1.7"/>
+        <circle cx="136" r="6.4" fill="var(--one)" stroke="white" stroke-width="1.7"/>
+       </g>
+      </defs>
+      <path d="M136 0 68 117.779H-68L-136 0 -68 -117.779H68Z" fill="#e1edfa"/>
+      <path d="M0 0H68L34 -58.89Z" fill="#ffce50"/>
+      <use href="#mesh"/><use href="#mesh" transform="rotate(60)"/><use href="#mesh" transform="rotate(120)"/><use href="#mesh" transform="rotate(180)"/><use href="#mesh" transform="rotate(240)"/><use href="#mesh" transform="rotate(300)"/>
+      <g style="--one:#008464;--two:#1b64cc"><use href="#links"/><use href="#links" transform="rotate(120)"/><use href="#links" transform="rotate(240)"/></g>
+      <g style="--one:#1b64cc;--two:#008464"><use href="#links" transform="rotate(60)"/><use href="#links" transform="rotate(180)"/><use href="#links" transform="rotate(300)"/></g>
+      <circle r="7.5" fill="#d23c34" stroke="white" stroke-width="1.8"/>
+      <circle cx="34" cy="-19.63" r="6.5" fill="#ffca48" stroke="#152d48" stroke-width="1.7"/><circle cx="34" cy="-19.63" r="2.7" fill="#152d48"/>
+     </svg>
+    </div>
+    <div class="caption"><div><h2>2D diagrams</h2><p>Open the surfaces along their seams</p></div></div>
+   </a>
+  </div>
+ </section>
+ <section id="construction" class="film" aria-labelledby="maps">
+  <div class="wrap">
+   <article>
+    <h2 id="maps">Maps and hypermaps</h2>
+    <p>Follow the <strong class="red">red</strong> and <strong class="blue">blue</strong> discs as they grow. Each contact is a dart. A blue disc touches two red discs on the sphere and three on the torus.</p>
+    <p>Pause at any stage to inspect a dart and the two chambers that share it.</p>
+    <a class="action" href="./maps/index.html">
+     <svg width="18" height="18" viewBox="0 0 20 20" fill="#ffca48" aria-hidden="true"><path d="M4 3 Q4 1 6 2 L18 9 Q20 10 18 11 L6 18 Q4 19 4 17Z"/></svg>
+     Interactive construction
+    </a>
+   </article>
+   <figure class="reel">
+    <video src="./media/ChamberAtlas-Maps.mp4" poster="./media/poster.jpg" width="1600" controls playsinline preload="none" aria-label="Side-by-side animation of the map on the sphere and hypermap on the torus. Silent with written explanations.">
+     <a href="./media/ChamberAtlas-Maps.mp4">Watch the animation</a>
+    </video>
+    <figcaption><span>Sphere and torus · 34 seconds</span><a href="./media/ChamberAtlas-Maps.mp4" download>Save video</a></figcaption>
+   </figure>
+  </div>
+ </section>
+</main>
+</body>
+</html>
