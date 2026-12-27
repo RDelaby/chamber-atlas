@@ -199,7 +199,7 @@ function compute(start=0n){
  function fallback(){try{done(Chambers.analyse(n,edges))}catch(e){waiting('Could not build the system',e.message)}}
  if(location.protocol==='file:'||!window.Worker){fallback();return}
  try{
-   const w=worker=new Worker('math.js');
+   const w=worker=new Worker('math.js?v=29435d53df');
    w.onmessage=ev=>{if(epoch!==version)return;w.terminate();worker=null;if(ev.data.error)waiting('Check the tree',ev.data.error);else done(ev.data.result)};
    w.onerror=e=>{if(epoch!==version)return;e.preventDefault();w.terminate();worker=null;fallback()};
    w.postMessage({n,edges})
