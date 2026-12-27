@@ -1,14 +1,16 @@
 # Chamber Atlas
 
-Interactive chamber systems from properly edge-coloured trees. Open [index.html](index.html) after extracting the archive. All the explorers run locally, without a build step or a network connection. On GitHub Pages the publishing source is the repository root.
+[**Open the interactive atlas**](https://rdelaby.github.io/chamber-atlas/)
+
+Each coloured tree gives three moves. Choose a surface, press **1**, **2** or **3**, and follow the numbered tokens and the gold chamber together.
 
 ## What to try
 
-1. Compare the [path](explore/index.html#sphere) and the [star](explore/index.html#torus). The same group of order 24 acts on two different surfaces.
-2. Follow the [construction](maps/index.html) from a pair of incident objects to a dart. Compare the two contacts of a blue disc on the sphere with its three contacts on the torus.
-3. Play the tour of the [double star](explore/index.html#double). The map tracks each of the 48 triangles as it comes into view. The [flat diagrams](diagrams/index.html) show how the incidence and chamber graphs fit together.
-4. Open [16 octagons](comb/index.html#all) for the eight-vertex comb. Alternate keys 1 and 2, four times each, to walk around one green object. Switch to **Pair** and press 3 to cross into the other octagon.
-5. In the [Fano plane](fano/index.html), choose three non-collinear points in order and apply triality three times. Follow how the point–line flags change type.
+1. Compare the [path](https://rdelaby.github.io/chamber-atlas/explore/index.html#sphere) and the [star](https://rdelaby.github.io/chamber-atlas/explore/index.html#torus). The same group of order 24 acts on two different surfaces.
+2. Follow the [construction](https://rdelaby.github.io/chamber-atlas/maps/index.html) from a pair of incident objects to a dart. Compare the two contacts of a blue disc on the sphere with its three contacts on the torus.
+3. Play the tour of the [double star](https://rdelaby.github.io/chamber-atlas/explore/index.html#double). The map tracks each of the 48 triangles as it comes into view. The [flat diagrams](https://rdelaby.github.io/chamber-atlas/diagrams/index.html) show how the incidence and chamber graphs fit together.
+4. Open [16 octagons](https://rdelaby.github.io/chamber-atlas/comb/index.html#all) for the eight-vertex comb. Alternate keys 1 and 2, four times each, to walk around one green object. Switch to **Pair** and press 3 to cross into the other octagon.
+5. In the [Fano plane](https://rdelaby.github.io/chamber-atlas/fano/index.html), choose three non-collinear points in order and apply triality three times. Follow how the point–line flags change type.
 
 ## The five systems
 
@@ -34,6 +36,8 @@ The 3D view uses a surface in the unit 3-sphere, with complex coordinates (cos(t
 
 A chamber is an ordered basis (p,q,r) of the three-dimensional vector space over the field of two elements. The moves replace p by p+r, q by q+p or r by r+q, respectively. There are 7 × 6 × 4 bases. Cyclically permuting the basis entries gives the displayed triality. The octagons are a cut diagram of the surface, and the Fano plane is a separate way to choose the basis.
 
-## Files
+## Offline use
 
-Each explorer contains its own JavaScript and CSS. The [silent film](media/ChamberAtlas-Maps.mp4) is a 34-second side-by-side demonstration. The local DM Sans fonts are distributed under the [SIL Open Font License](font-license.txt).
+[Download the source archive](https://github.com/RDelaby/chamber-atlas/archive/refs/heads/main.zip), extract it and open the top-level `index.html`. The site runs without an internet connection or a build step.
+
+Each explorer contains its own JavaScript and CSS. The [silent film](media/ChamberAtlas-Maps.mp4) is a 34-second side-by-side demonstration. The local DM Sans fonts are distributed under the [SIL Open Font License](fonts/DM-Sans/OFL.txt). This licence applies to the font files.
