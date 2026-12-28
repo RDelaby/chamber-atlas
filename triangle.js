@@ -34,7 +34,22 @@ for(let j=0;j<(affine?4:3);j++)for(let r of all){
  }
 }
 const find=v=>lookup.get(v.join(''));
-for(let c of ch){c.next=[0,1,2].map(i=>find(switchAt(c.v,i)));c.tau=find([c.v[1],c.v[2],c.v[0]])}
+// In PG(2,2), the pole of the line xy is the unique nonzero vector
+// orthogonal to both x and y under the binary dot product.
+function pole(x,y){
+ const orthogonal=(u,v)=>{
+  const bits=u&v;
+  return ((bits^(bits>>1)^(bits>>2))&1)===0
+ };
+ return all.find(u=>orthogonal(u,x)&&orthogonal(u,y))
+}
+for(const c of ch){
+ const [p,q,r]=c.v;
+ c.next=[0,1,2].map(i=>find(switchAt(c.v,i)));
+ c.tau=find([q,r,p]);
+ // Dualise (point, line) in each flag and place them in order A, C, B.
+ if(!affine)c.dual=find([pole(p,q),pole(r,p),pole(q,r)])
+}
 const base=find(affine?[8,3,1]:[1,2,4]);
 let current=base,mode=affine?'plane':'all',mark=null,links=false,labels=true,picks=[],msg='',planeLabels=true,zoom=false,focusCell=null;
 const chart=$('chart'),press=(id,on)=>$(id).setAttribute('aria-pressed',String(on));
@@ -232,19 +247,31 @@ function display(){
  for(let id of ['all','local','plane'])press(id,mode===id);
  for(let id of ['next','prev'])$(id).hidden=mode==='plane';
 }
+// For each new flag, record the type from which it came.
+const sourceTypes={trial:[1,2,0],dual:[0,2,1]};
+function preview(button,target,action,from,to){
+ const label=v=>'('+v.join(', ')+')';
+ $(target).textContent='→ '+label(to.v);
+ $(button).setAttribute('aria-label',action+' '+label(from.v)+' → '+label(to.v))
+}
 function update(before=null,i=-1){
  $('active').textContent='Chamber '+current.no;
  $('triple').innerHTML='('+current.v.map((a,j)=>'<span style="color:'+col[j]+'">'+a+'</span>').join(', ')+')';
- $('cycle').textContent='('+current.v.join(', ')+') → ('+current.tau.v.join(', ')+')';
+ preview('trial','cycle','Triality',current,current.tau);
+ if(!affine)preview('dual','dualTarget','Duality',current,current.dual);
+ const sources=sourceTypes[i];
  for(let j=0;j<3;j++){
-  $('chip'+j).innerHTML='<b>'+'ABC'[j]+'</b><span>'+current.flags[j]+'</span>';
+  const origin=sources?'<span style="color:'+col[sources[j]]+'">'+'ABC'[sources[j]]+'</span> → ':'';
+  $('chip'+j).innerHTML='<b>'+origin+'ABC'[j]+'</b><span>'+current.flags[j]+'</span>';
+  $('chip'+j).setAttribute('aria-label','Type '+'ABC'[j]+', '+current.flags[j]+(sources?', from type '+'ABC'[sources[j]]:''));
   press('chip'+j,j===mark);
   $('value'+j).textContent=current.v[j]+' → '+current.next[j].v[j];
   $('move'+j).classList.toggle('flash',j===i)
  }
  let status='Each label gives a point and a line. Select one to find its '+countName+' chambers.';
- if(mark!==null)status=sides+' chambers contain '+('ABC'[mark])+' = '+current.flags[mark]+'. Select it again to clear.';
- else if(i===3)status='Triality cycles the three flags. Three applications give the identity.';
+ if(i==='dual')status=before===current?'This chamber is fixed. Duality still exchanges its B and C flags.':'A keeps its type. B and C exchange types. Press D again to return.';
+ else if(i==='trial')status='Triality cycles all three types. Three applications give the identity.';
+ else if(mark!==null)status=sides+' chambers contain '+('ABC'[mark])+' = '+current.flags[mark]+'. Select it again to clear.';
  else if(i>=0){
   const a=before.v[i],b=before.v[(i+2)%3];
   status='Move '+(i+1)+' replaces '+('pqr'[i])+' by '+(affine?current.v[i]+', the third point on line '+line(a,b):a+' ⊕ '+b+' = '+current.v[i])+'.'
@@ -254,7 +281,8 @@ function update(before=null,i=-1){
 }
 function visit(c,i=-1){
  let before=current;current=c;picks=[];msg='';
- if(mark!==null&&before.flags[mark]!==c.flags[mark])mark=null;
+ if(mark!==null&&sourceTypes[i])mark=sourceTypes[i].indexOf(mark);
+ else if(mark!==null&&before.flags[mark]!==c.flags[mark])mark=null;
  update(before,i)
 }
 function move(i){visit(current.next[i],i)}
@@ -289,14 +317,19 @@ for(let id of ['all','local','plane'])$(id).onclick=()=>{mode=id;mark=null;picks
 $('detail').onclick=()=>{if(mode==='plane')planeLabels=!planeLabels;else zoom=!zoom;display()};
 $('partner').onclick=()=>{if(mode==='all')links=!links;else if(mode==='local')labels=!labels;else{picks=[];msg=''}display()};
 $('next').onclick=()=>browse(1);$('prev').onclick=()=>browse(-1);
-$('trial').onclick=()=>visit(current.tau,3);
+$('trial').onclick=()=>visit(current.tau,'trial');
+if(affine){
+ $('why').onclick=()=>$('contrast').showModal();
+ $('closeWhy').onclick=()=>$('contrast').close()
+}else $('dual').onclick=()=>visit(current.dual,'dual');
 $('reset').onclick=()=>{links=false;labels=true;planeLabels=true;zoom=false;mark=null;visit(base)};
 $('guide').onclick=()=>$('help').showModal();$('close').onclick=()=>$('help').close();
 window.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.altKey||e.metaKey||$('help').open)return;
+ if(e.ctrlKey||e.altKey||e.metaKey||$('help').open||(affine&&$('contrast').open))return;
  let k=e.key.toLowerCase();
  if(['1','2','3'].includes(k))move(+k-1);
  else if(k==='r')$('reset').click();else if(k==='t')$('trial').click();
+ else if(k==='d'&&!affine)$('dual').click();
  else if(k==='arrowleft'||k==='arrowright')browse(k==='arrowleft'?-1:1);
  else if(k==='escape'){picks=[];msg='';mark=null;update()}else return;
  e.preventDefault()
