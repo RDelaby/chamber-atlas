@@ -2,7 +2,7 @@
 
 [**Open the interactive atlas**](https://rdelaby.github.io/chamber-atlas/)
 
-Each coloured tree gives three moves. Choose a surface, press **1**, **2** or **3**, and follow the numbered tokens and the gold chamber together.
+Each coloured graph gives three moves. Choose a surface, press **1**, **2** or **3**, and follow the numbered tokens and the gold chamber together.
 
 ## [Draw your own tree](https://rdelaby.github.io/chamber-atlas/studio/index.html)
 
@@ -19,18 +19,20 @@ The path test distinguishes the full coset geometry from the triangulation obtai
 3. Play the tour of the [double star](https://rdelaby.github.io/chamber-atlas/explore/index.html#double). The map tracks each of the 48 triangles as it comes into view. The [flat diagrams](https://rdelaby.github.io/chamber-atlas/diagrams/index.html) show how the incidence and chamber graphs fit together.
 4. Open [16 octagons](https://rdelaby.github.io/chamber-atlas/comb/index.html#all) for the eight-vertex comb. Alternate keys 1 and 2, four times each, to walk around one green object. Switch to **Pair** and press 3 to cross into the other octagon.
 5. In the [Fano plane](https://rdelaby.github.io/chamber-atlas/fano/index.html), choose three non-collinear points in order and apply triality three times. Follow how the point–line flags change type.
+6. Open [AG(2, 3)](https://rdelaby.github.io/chamber-atlas/affine/index.html) and turn off **Labels** to see the plane as drawn on the preprint's title page. Start with (8, 3, 1), press 1, then switch to **Close-up** to see the two chambers sharing flags B and C.
 
-## The five systems
+## The six systems
 
-Each tree colour specifies a permutation that swaps the two ends of every edge of that colour. The numbered tokens show the current permutation. A chamber is a mutually incident triple of objects, one of each type. Move i replaces just the object of type i. Every incidence edge is shared by exactly two triangular chambers.
+Each edge colour specifies a permutation that swaps the two ends of every edge of that colour. The numbered tokens show the current permutation. A chamber is a mutually incident triple of objects, one of each type. Move i replaces just the object of type i. Every incidence edge is shared by exactly two triangular chambers.
 
-| Tree | Objects | Incidence edges | Chambers | Surface |
+| Permutation graph | Objects | Incidence edges | Chambers | Surface |
 | --- | ---: | ---: | ---: | --- |
 | Four-vertex path | 14 | 36 | 24 | Sphere |
 | Four-vertex star | 12 | 36 | 24 | Torus |
 | Double star | 20 | 72 | 48 | Orientable, genus 3 |
 | Eight-vertex comb | 48 | 192 | 128 | Orientable, genus 9 |
 | Seven-vertex tree | 63 | 252 | 168 | Non-orientable, 23 crosscaps |
+| Nine vertices, one cycle | 108 | 648 | 432 | Orientable, genus 55 |
 
 ### The eight-vertex comb
 
@@ -40,12 +42,22 @@ Index the arrangements of each row by a cycle of length eight. A chamber has coo
 
 The 3D view uses a surface in the unit 3-sphere, with complex coordinates (cos(t) exp(ia), sin(t) exp(ib)) satisfying cos²(t) sin(4a) = sin²(t) sin(4b). The level t = π/4 carries the shared sides of the octagons. Stereographic projection and a radial rescaling give the displayed model. A change of foreground uses left multiplication on the chamber labels. This preserves the coloured adjacencies because the moves act on the right.
 
-### The seven-vertex tree
+### Triangle complexes
+
+The [Fano plane](fano/index.html) and [affine plane](affine/index.html) explorers implement Δ(PG(2, 2)) and Δ(AG(2, 3)) as defined in Construction 1 of Remi Delaby, Dimitri Leemans and Philippe Tranchida, [*Geometries with trialities arising from linear spaces*](https://doi.org/10.5802/alco.482), *Algebraic Combinatorics* **9** (2026), 379–402. Both use A = (p, pq), B = (q, qr), C = (r, rp) for an ordered triangle (p, q, r). This identifies A, B and C with the preprint's types 1, 3 and 2, respectively.
+
+#### The Fano plane and its seven-vertex tree
 
 A chamber is an ordered basis (p,q,r) of the three-dimensional vector space over the field of two elements. The moves replace p by p+r, q by q+p or r by r+q, respectively. There are 7 × 6 × 4 bases. Cyclically permuting the basis entries gives the displayed triality. The octagons are a cut diagram of the surface, and the Fano plane is a separate way to choose the basis.
+
+#### The affine plane and its nine-vertex graph
+
+The opening chamber (8, 3, 1) follows the [drawing on the first page of the preprint](https://arxiv.org/pdf/2504.06025#page=1), redrawn as an interactive SVG. Label a point (x, y) by 1 + x + 3y for x, y in {0, 1, 2}. The third point on the line through two points u and v is −u − v modulo 3. Each move replaces one entry with the third point on the line joining it to the preceding entry, in cyclic order. The three pairs of each colour in the graph are the transpositions of that move on the nine positions of an affine frame.
+
+There are 9 × 8 × 6 = 432 ordered frames. The 36 flags of type C give 36 dodecagons in the cut diagram. Every move negates the determinant of (q − p, r − p), so the chambers admit a consistent orientation. After gluing, 108 − 648 + 432 = −108 gives genus 55.
 
 ## Offline use
 
 [Download the source archive](https://github.com/RDelaby/chamber-atlas/archive/refs/heads/main.zip), extract it and open the top-level `index.html`. The site runs without an internet connection or a build step.
 
-Each explorer contains its own JavaScript and CSS. The [silent film](media/ChamberAtlas-Maps.mp4) is a 34-second side-by-side demonstration. The local DM Sans fonts are distributed under the [SIL Open Font License](fonts/DM-Sans/OFL.txt). This licence applies to the font files.
+The two plane explorers share triangle.js and triangle.css. The [silent film](media/ChamberAtlas-Maps.mp4) is a 34-second side-by-side demonstration. The local DM Sans fonts are distributed under the [SIL Open Font License](fonts/DM-Sans/OFL.txt). This licence applies to the font files.

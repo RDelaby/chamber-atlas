@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#eaf2ff">
-<meta name="description" content="Draw a three-edge-coloured tree and explore its chambers, or try five examples from the tetrahedron to the Fano plane. Follow the construction of a map on the sphere and a hypermap on the torus.">
-<title>Chamber Atlas · From coloured trees to chambers</title>
+<meta name="description" content="Draw a three-edge-coloured tree and explore its chambers, or try six examples from the tetrahedron to the affine plane. Follow the construction of a map on the sphere and a hypermap on the torus.">
+<title>Chamber Atlas · From coloured graphs to chambers</title>
 <link rel="preload" href="./dm.ttf" as="font" type="font/ttf" crossorigin>
 <style>
 @font-face{font-family:DM;src:url(./dm.ttf) format("truetype");font-weight:400;font-display:swap}
@@ -92,6 +92,21 @@ figcaption a{font-weight:650;color:var(--ink);text-decoration:underline;text-und
  @media(min-width:661px) and (max-width:785px){.short{display:none}.brand{gap:5px}}
  @media(max-width:660px){header .wrap{position:relative;padding-top:13px;gap:7px}.studio{position:absolute;right:0;top:13px}.studio svg{display:block}}
  @media(max-width:416px){.studio{font-size:13px;padding:9px}.studio svg{display:none}.brand{font-size:18px}}
+
+ .resources{display:grid;grid-template-columns:1fr 2fr;gap:clamp(20px,2.3vw,34px);padding-bottom:clamp(36px,4vw,58px);align-items:stretch}
+ .resources>.item,.citation{display:flex;align-items:center;border-radius:14px;background:#f8fbffb0;box-shadow:inset 0 0 0 1px #fffd;padding:15px 20px;gap:16px}
+ .resources>.item:hover{background:#f8fbffe8}
+ .resources .figure{height:80px;width:92px;flex-shrink:0;background:transparent;box-shadow:none}
+ .resources .caption{margin:0}
+ .resources h2,.citation h2{font-size:21px;letter-spacing:-.03em}
+ .resources p{font-size:15px;color:#243556;margin-top:3px}
+ .citation{display:block;padding:18px 24px}
+ .citation a{text-decoration:underline;text-underline-offset:3px;color:#203f81}
+ .citation a:hover{color:#0a5ba8}
+ .gallery{padding-bottom:clamp(28px,3vw,44px)}
+ @media(max-width:1120px){.resources{grid-template-columns:1fr 1.65fr}.resources .figure{width:74px}.resources>.item{padding:10px 12px}}
+ @media(max-width:1000px){.resources{grid-template-columns:1fr 1fr}.resources>.item{flex-direction:column;justify-content:center;text-align:center;gap:4px}.resources .figure{width:95px}}
+ @media(max-width:660px){.resources{grid-template-columns:1fr;gap:15px}.resources>.item{flex-direction:row;text-align:left;gap:13px}.citation{padding:16px 18px}.resources p{font-size:14px}}
  </style>
 <link rel="stylesheet" href="./atlas.css?v=f971f47178" media="screen">
 </head>
@@ -114,8 +129,8 @@ figcaption a{font-weight:650;color:var(--ink);text-decoration:underline;text-und
 <main>
  <section class="wrap" id="systems" aria-labelledby="title">
   <div class="intro">
-   <h1 id="title">From trees to chambers</h1>
-   <p>Each coloured tree encodes three moves. Open an example to follow the gold chamber as you swap the pairs of labels joined by one colour.</p>
+   <h1 id="title">From graphs to chambers</h1>
+   <p>Each coloured graph encodes three moves. Follow the gold chamber as you swap the labels joined by edges of one colour.</p>
   </div>
   <div class="gallery">
    <a class="item" href="./explore/index.html#sphere">
@@ -161,13 +176,55 @@ figcaption a{font-weight:650;color:var(--ink);text-decoration:underline;text-und
    <a class="item" href="./fano/index.html">
     <div class="figure"><img src="./media/fano.png" alt="The Fano plane and its chamber system." width="500" height="400"></div>
     <div class="caption">
-     <div><h2>Fano plane</h2><p>Seven-vertex tree · 168 chambers</p></div>
+     <div><h2>Fano plane</h2><p>Triangle complex · 168 chambers</p></div>
      <svg class="mini" viewBox="0 0 90 52" aria-hidden="true">
       <path class="r" d="M6 6L25 16M45 22L65 16"/><path class="b" d="M65 16L84 6M45 22V34"/><path class="g" d="M25 16L45 22M45 34V46"/>
       <circle cx="6" cy="6" r="3.9"/><circle cx="25" cy="16" r="3.9"/><circle cx="45" cy="22" r="3.9"/><circle cx="65" cy="16" r="3.9"/><circle cx="84" cy="6" r="3.9"/><circle cx="45" cy="34" r="3.9"/><circle cx="45" cy="46" r="3.9"/>
      </svg>
     </div>
    </a>
+   <a class="item" href="./affine/index.html">
+    <div class="figure">
+     <svg viewBox="-121 -121 542 542" role="img" aria-label="Affine plane of order three with the three flags of the ordered triangle 8, 3, 1 highlighted.">
+     <path d="M0 150H300" stroke="#7188a4" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+     <path d="M0 300H300" stroke="#7188a4" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+     <path d="M0 0V300" stroke="#7188a4" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+     <path d="M150 0V300" stroke="#7188a4" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+     <path d="M300 0V300" stroke="#7188a4" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+     <path d="M0 0L300 300" stroke="#7188a4" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+     <path d="M300 0L0 300" stroke="#7188a4" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+     <path d="M300 300C93 507 -167 317 0 150L150 0" stroke="#7188a4" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+     <path d="M0 300C-207 93 -17 -167 150 0L300 150" stroke="#7188a4" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+     <path d="M0 0H300" stroke="#195fbd" stroke-width="7" stroke-linecap="round" fill="none"/>
+     <path d="M0 0C207 -207 467 -17 300 150L150 300" stroke="#00795d" stroke-width="7" stroke-linecap="round" fill="none"/>
+     <path d="M300 0C507 207 317 467 150 300L0 150" stroke="#c52f28" stroke-width="7" stroke-linecap="round" fill="none"/>
+     <g font-size="25" text-anchor="middle" font-weight="650">
+     <circle cx="0" cy="0" r="25" fill="#00795d" stroke="white" stroke-width="5"/><text x="0" y="9" fill="white">1</text>
+     <circle cx="23" cy="-20" r="13" fill="white" stroke="#00795d" stroke-width="2"/><text x="23" y="-14" font-size="17" fill="#00795d">r</text>
+     <circle cx="150" cy="0" r="25" fill="white" stroke="#152d48" stroke-width="3"/><text x="150" y="9" fill="#152d48">2</text>
+     <circle cx="300" cy="0" r="25" fill="#195fbd" stroke="white" stroke-width="5"/><text x="300" y="9" fill="white">3</text>
+     <circle cx="277" cy="-20" r="13" fill="white" stroke="#195fbd" stroke-width="2"/><text x="277" y="-14" font-size="17" fill="#195fbd">q</text>
+     <circle cx="0" cy="150" r="25" fill="white" stroke="#152d48" stroke-width="3"/><text x="0" y="159" fill="#152d48">4</text>
+     <circle cx="150" cy="150" r="25" fill="white" stroke="#152d48" stroke-width="3"/><text x="150" y="159" fill="#152d48">5</text>
+     <circle cx="300" cy="150" r="25" fill="white" stroke="#152d48" stroke-width="3"/><text x="300" y="159" fill="#152d48">6</text>
+     <circle cx="0" cy="300" r="25" fill="white" stroke="#152d48" stroke-width="3"/><text x="0" y="309" fill="#152d48">7</text>
+     <circle cx="150" cy="300" r="25" fill="#c52f28" stroke="white" stroke-width="5"/><text x="150" y="309" fill="white">8</text>
+     <circle cx="173" cy="280" r="13" fill="white" stroke="#c52f28" stroke-width="2"/><text x="173" y="286" font-size="17" fill="#c52f28">p</text>
+     <circle cx="300" cy="300" r="25" fill="white" stroke="#152d48" stroke-width="3"/><text x="300" y="309" fill="#152d48">9</text>
+     </g></svg>
+    </div>
+    <div class="caption">
+     <div><h2>Affine plane AG(2, 3)</h2><p>Triangle complex · 432 chambers</p></div>
+     <svg class="mini" viewBox="0 0 90 60" aria-hidden="true">
+      <path class="r" d="M6 6 19 15M71 15 57 6M33 6 45 26"/>
+      <path class="b" d="M84 6 71 15M33 6H57M45 26V40"/>
+      <path class="g" d="M19 15 33 6M57 6 45 26M45 40V54"/>
+      <circle cx="6" cy="6" r="3.6"/><circle cx="19" cy="15" r="3.6"/><circle cx="33" cy="6" r="3.6"/><circle cx="57" cy="6" r="3.6"/><circle cx="71" cy="15" r="3.6"/><circle cx="84" cy="6" r="3.6"/><circle cx="45" cy="26" r="3.6"/><circle cx="45" cy="40" r="3.6"/><circle cx="45" cy="54" r="3.6"/>
+     </svg>
+    </div>
+   </a>
+  </div>
+  <div class="resources">
    <a class="item" href="./diagrams/index.html">
     <div class="figure">
      <svg viewBox="-172 -137.6 344 275.2" role="img" aria-label="A flat hexagonal diagram of the 24 chambers on the torus, with the two graphs superimposed.">
@@ -199,6 +256,10 @@ figcaption a{font-weight:650;color:var(--ink);text-decoration:underline;text-und
     </div>
     <div class="caption"><div><h2>2D diagrams</h2><p>Open the surfaces along their seams</p></div></div>
    </a>
+   <article class="citation" id="triangle-complexes">
+    <h2>Triangle complexes</h2>
+    <p>The Fano and affine plane examples use the construction of Remi Delaby, Dimitri Leemans and Philippe Tranchida in <a href="https://doi.org/10.5802/alco.482"><cite>Geometries with trialities arising from linear spaces</cite></a>, Algebraic Combinatorics <b>9</b> (2026), 379–402. The affine drawing follows the <a href="https://arxiv.org/pdf/2504.06025#page=1">preprint’s title page</a>.</p>
+   </article>
   </div>
  </section>
  <section id="construction" class="film" aria-labelledby="maps">

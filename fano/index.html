@@ -3,113 +3,23 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chamber Atlas · The Fano plane</title>
 <meta name="theme-color" content="#eaf2ff">
-<style>
-@font-face{font-family:DM;src:url(../dm.ttf) format('truetype');font-weight:400;font-display:swap}
-@font-face{font-family:DM;src:url(../dm-bold.ttf) format('truetype');font-weight:600 1000;font-display:swap}
-:root{--ink:#152d48;--sub:#50677f;--border:#d6e0e8;--bg:#f4f7fb;--hover:#edf3f9;--gold:#ffca48;--red:#c52f28;--blue:#195fbd;--green:#00795d}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);font:16px/1.42 DM,Arial,sans-serif;background:var(--bg)}h1,h2,h3,p{margin:0}svg{display:block}button,a{color:inherit;touch-action:manipulation}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;font:700 14px/1.24 DM,Arial,sans-serif;padding:0;border:0;border-radius:8px;transition:background .16s,box-shadow .16s,transform .15s}
-button:hover{background:var(--hover)}button:active{transform:scale(.97)}button:focus-visible,a:focus-visible{outline:3px solid #3c88e7;outline-offset:2px}button:disabled{opacity:.42;cursor:default}
-[hidden]{display:none!important}
-#app{display:flex;flex-direction:column;min-height:640px;height:100dvh}
-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:white;border-bottom:1px solid var(--border);padding:0 2.4%;min-height:72px;gap:10px}
-header a{display:flex;align-items:center;gap:11px;text-decoration:none;font-size:clamp(20px,1.8vw,26px);font-weight:700;letter-spacing:-.045em;width:max-content}
-nav,.extras,.row,.legend,.bar,.action{display:flex;align-items:center}
-nav{background:#edf1f6;border:1px solid #e1e7ed;border-radius:12px;padding:4px;gap:3px}nav button{font-size:15px;padding:0 17px;height:38px;gap:9px;color:#425b74}nav button:hover{background:#e2e8ef}nav button[aria-pressed=true]{background:var(--ink);color:white;box-shadow:0 2px 6px #20345018}
-.extras{justify-content:flex-end;gap:8px}.extras button{height:39px;padding:0 11px}.extras button+button{border:1px solid var(--border)}.row,.bar{justify-content:space-between;gap:8px}
-.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(332px,27vw,400px)}
-#scene{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 44% 34%,#ffffff 0%,#f6f9fd 63%,#e9eff6 100%);display:flex;flex-direction:column;padding:clamp(15px,2.65vh,28px) 2.7%;gap:14px}
-#scene:before{content:'';position:absolute;inset:0;z-index:-3;background:radial-gradient(#91a8bc42 .85px,transparent 1px) 50% 50%/22px 22px;mask-image:linear-gradient(180deg,#0002,black 30%,black 75%,#0002)}
-.bar{min-height:36px}.bar h2{font-size:19px;letter-spacing:-.03em}.bar button,#footer button{padding:9px 13px;border:1px solid #c9d8e6;background:white;white-space:nowrap}.bar button:hover,#footer button:hover{background:#eaf1f8}.bar button[aria-pressed=true],#footer button[aria-pressed=true]{background:#e2eefc;border-color:#94b4d7;color:#195786}
-.legend{gap:17px;font-size:14px;color:var(--sub);font-weight:550;flex-wrap:wrap}
-.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.legend i{width:12px;height:12px;border-radius:50%;background:var(--color);border:1px solid #142b4530}
-#viewport{flex:1;min-height:0;display:flex;position:relative;justify-content:center;align-items:center}
-.chart{width:100%;height:100%;position:absolute;inset:0;overflow:visible}
-svg text{user-select:none;pointer-events:none;font-family:DM,Arial,sans-serif}
-[data-no],[data-move],[data-flag],[data-point]{cursor:pointer}
-[data-no] path{transition:fill .16s}
-[data-no]:hover path,[data-no]:focus-visible path{fill:#fff1b1;stroke:#a97714;stroke-width:2}
-[data-move]:hover .stripe{stroke-width:9}
-[data-flag]:hover rect{stroke:var(--green)}
-[data-point]:hover circle{stroke:#f6b634;stroke-width:5}
-svg g:focus-visible{outline:2px solid #3676c8;outline-offset:2px}
-#footer{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--sub);min-height:40px}
-#footer b{color:var(--ink)}#footer .action{gap:7px}
-aside{background:white;border-left:1px solid var(--border);padding:clamp(17px,3.8vh,44px) clamp(19px,2vw,34px);overflow:auto;display:flex;flex-direction:column;gap:clamp(15px,2.7vh,32px)}
-aside section+section{padding-top:clamp(14px,2.3vh,31px);border-top:1px solid #e0e7ef}
-h1,h2{font-size:clamp(23px,2vw,30px);line-height:1.15;letter-spacing:-.04em}
-#group{font-family:Georgia,serif;white-space:nowrap;font-size:18px;line-height:1;background:#eff4f9;font-weight:400;padding:7px 10px;border-radius:8px}
-.stats{display:flex;align-items:center;gap:6px;margin-top:10px;justify-content:space-between;color:var(--sub);font-size:14px;letter-spacing:-.02em}
-.stats b{font-weight:700;color:var(--ink)}.stats em{width:3px;height:3px;border-radius:50%;background:#a9bacb}
-h3{font-size:17px;font-weight:700;letter-spacing:-.02em}.lower{margin-top:7px;color:var(--sub);font-size:14px;line-height:1.4}
-#tree{width:100%;height:clamp(112px,17vh,184px);margin:7px 0;overflow:visible}
-#tree text{font-weight:700}
-.gem{display:inline-block;width:13px;height:13px;background:var(--gold);border:2px solid var(--ink);border-radius:50%;box-shadow:inset 0 0 0 1.6px white;margin-right:6px}
-#triple{font-size:17px;font-variant-numeric:tabular-nums;font-weight:650;letter-spacing:.03em}
-#chips{display:flex;gap:7px;margin:12px 0 8px}
-.chip{background:var(--pale);color:var(--col);font-size:15px;min-height:46px;flex:1;border:1.5px solid transparent;letter-spacing:.01em;flex-direction:column;gap:1px;padding:4px 0}.chip b{font-size:14px}.chip[aria-pressed=true],.chip:hover{border-color:var(--col);background:var(--pale)}
-#status{min-height:2.8em}
-#moves{display:grid;gap:7px;margin-top:11px}
-.move{border:1px solid #d6e0ea;height:clamp(40px,5.45vh,54px);justify-content:flex-start;padding:0 12px;font-size:15px;gap:11px}
-.move:hover,.move.flash{background:var(--pale);border-color:var(--col)}
-.key{width:25px;height:25px;border-radius:6px;background:var(--col);display:flex;align-items:center;justify-content:center;color:white;font-size:15px}
-.change{margin-left:auto;font-size:16px;color:var(--col);font-weight:650}
-.quiet{font-size:14px;color:var(--sub)}#trial{background:var(--ink);color:white;min-height:43px;width:100%;margin-top:10px;justify-content:space-between;padding:0 13px;font-size:15px}#trial:hover{background:#284766}
-dialog{border:none;box-shadow:0 22px 80px #10264138;border-radius:18px;padding:24px 28px;background:white;color:var(--ink);max-height:88dvh;width:580px;max-width:94vw}dialog::backdrop{background:#152c4570;backdrop-filter:blur(3px)}
-dialog p{margin:8px 0 14px;line-height:1.5;color:#425c73}dialog h3{margin-top:16px}dialog button{width:38px;height:38px}
-@media(min-width:881px) and (max-height:830px){
- header{min-height:61px}nav button{height:33px}aside{padding-block:15px;gap:clamp(11px,1.8vh,16px)}aside section+section{padding-top:12px}#tree{height:clamp(109px,16vh,133px);margin:5px 0}
- #chips{margin:8px 0}.chip{min-height:42px}#moves{margin-top:8px;gap:6px}.move{height:38px}#trial{min-height:39px;margin-top:7px}.stats{margin-top:6px}
-}
-@media(min-width:881px) and (max-height:716px){#explainTree{display:none}aside{gap:10px;padding-block:12px}aside section+section{padding-top:10px}#tree{height:106px}.lower{font-size:13px}}
-@media(max-width:1110px){nav button{padding:0 11px}.bar h2{font-size:16px}.legend{gap:10px}#scene{gap:8px}.extras button{padding:0 8px}.bar button,#footer button{padding:7px 9px}#footer{font-size:13px}}
-@media(max-width:880px){
- header{min-height:60px;padding:0 14px;gap:6px}header a{font-size:20px}nav button{height:34px;font-size:14px}
- .extras{gap:4px}.extras button{padding:0 8px}.extras span{display:none}
- #app{min-height:770px}main{grid-template-columns:1fr;grid-template-rows:minmax(390px,1fr) auto}
- aside{border:0;border-top:1px solid var(--border);padding:14px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px 23px;overflow:visible}
- aside section+section{border:0;padding:0}#summary{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
- #group,#explainTree,.quiet{display:none}.stats{margin:0;gap:11px}h1{font-size:22px}
- #perms{grid-column:1;grid-row:2}#flag{grid-column:2;grid-row:2}#walk{grid-column:1/-1;display:flex;align-items:center;gap:8px}
- #walk h3{display:none}#tree{height:113px;margin:2px 0}#moves{display:flex;flex:1;margin:0}.move{flex:1;height:40px;padding:0 7px;gap:7px;justify-content:center}
- #trial{width:auto;gap:14px;margin:0;min-height:40px}.change{font-size:14px}
- #chips{margin:8px 0}.chip{min-height:41px}#scene{padding:12px 14px}
-}
-@media(max-width:700px){header a span,.change{display:none}#group{display:none}.move .key{width:20px;height:20px;font-size:13px}.move{font-size:14px;gap:4px}}
-@media(max-width:580px){
- header{padding:0 8px;min-height:56px;grid-template-columns:auto 1fr auto;gap:4px}
- header a svg{width:28px}.extras{gap:1px}.extras button{width:30px;padding:0;border:none!important}nav{justify-self:center;gap:0;padding:2px}nav button{font-size:13px;padding:0 8px;height:33px}
- #app{min-height:803px}main{grid-template-rows:minmax(435px,1fr) auto}
- #scene{padding:7px 11px;gap:4px}.legend{font-size:12px;gap:8px}.legend i{width:9px;height:9px}.legend span{gap:4px}.bar button,#footer button{font-size:13px;padding:7px}
- #footer{gap:5px;font-size:12px}#footer .action{gap:4px}.long{display:none}
- aside{padding:10px 12px;gap:9px 11px;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
- h1{font-size:18px}.stats{font-size:12px;gap:6px}.stats em,.stats span:nth-of-type(2){display:none}
- h3{font-size:15px}#triple{font-size:14px}#chips{gap:4px;margin:7px 0 4px}.chip,.chip b{font-size:13px}#status{font-size:12px}
- #tree{height:auto;max-height:128px;margin-top:9px}
- #walk{display:grid;grid-template-columns:1fr;gap:6px}
- #moves{gap:5px}.move{height:35px;font-size:13px}.change{display:inline;margin-left:4px;font-size:13px}.move .key{display:none}
- #trial{min-height:35px;font-size:14px;justify-content:center}
- #flag .row{flex-wrap:wrap;gap:3px}.gem{margin-right:3px}
-}
-@media(max-width:395px){nav button{font-size:12px;padding:0 5px}#app{min-height:785px}aside{padding-inline:8px}.stats{font-size:11px}.move{padding-inline:2px}#triple{font-size:13px}#tree{height:100px}#footer .action button{font-size:12px;padding-inline:5px}.legend{gap:5px}#footer{line-height:1.23}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link rel="stylesheet" href="../triangle.css?v=1">
 <link rel="stylesheet" href="../atlas.css?v=f971f47178" media="screen"></head>
-<body><div id="app">
+<body data-plane="fano"><div id="app">
 <header>
 <a href="../index.html" aria-label="Chamber Atlas"><svg aria-hidden="true" width="36" height="38" viewBox="0 0 36 38" fill="none" stroke="#152d48" stroke-width="2.2" stroke-linejoin="round"><path fill="#dcecfb" d="M18 2 33 11V28L18 36 3 28V11Z"/><path fill="#ffce50" d="M3 11 18 2 33 11 18 19Z"/><path d="M3 11 18 19 33 11M18 19V36M3 28 18 19 33 28"/><circle cx="18" cy="19" r="3" fill="white"/></svg><span>Chamber Atlas</span></a>
 <nav aria-label="View"><button id="all">Chambers</button><button id="local">Close-up</button><button id="plane">Fano plane</button></nav>
 <div class="extras"><button id="guide" title="Guide" aria-label="Guide"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M12 16.4v-5.3m0-3.5v.2" stroke-width="2.4"/></svg><span>Guide</span></button><button id="reset" title="Reset" aria-label="Reset"><svg class="ico" viewBox="0 0 24 24"><path d="M3.6 10a8.6 8.6 0 1 1 1.3 7.6M3.4 4.6V10H9"/></svg><span>Reset</span></button></div>
 </header>
 <main><section id="scene">
-<div class="bar"><div id="legend" class="legend"></div><button id="partner">Link pair</button></div>
+<div class="bar"><div id="legend" class="legend"></div><div id="planeTools"><button id="detail" hidden></button><button id="partner">Link pair</button></div></div>
 <div id="viewport"><svg class="chart" id="chart" role="group" aria-label="Interactive chamber diagram"></svg></div>
-<div id="footer"><p id="notes"></p><div class="action"><button id="prev" title="Previous octagon">Previous</button><button id="next" title="Next octagon">Next</button></div></div>
+<div id="footer"><p id="notes" aria-live="polite"></p><div class="action"><button id="prev" title="Previous octagon">Previous</button><button id="next" title="Next octagon">Next</button></div></div>
 </section>
 <aside>
 <section id="summary"><div class="row"><h1>The Fano plane</h1><span id="group">GL(3, 2)</span></div>
-<div class="stats"><span><b>63</b> objects</span><em></em><span><b>252</b> incidences</span><em></em><span><b>168</b> chambers</span></div></section>
+<div class="stats"><span><b>63</b> objects</span><em></em><span><b>252</b> incidences</span><em></em><span><b>168</b> chambers</span></div>
+<div class="refline"><span>Triangle complex</span> · <a href="https://doi.org/10.5802/alco.482" target="_blank" rel="noopener" title="Geometries with trialities arising from linear spaces (2026)">Delaby, Leemans &amp; Tranchida ↗</a></div></section>
 <section id="perms"><h3>Permutation graph</h3><svg id="tree" role="group" aria-label="The seven-vertex tree" viewBox="0 0 310 158"></svg><p class="lower" id="explainTree">Read <b style="color:var(--red)">p</b>, <b style="color:var(--blue)">q</b> and <b style="color:var(--green)">r</b> at the three leaves. Select an edge to swap both pairs of that colour.</p></section>
 <section id="flag">
 <div class="row"><h3 aria-live="polite"><i class="gem"></i><span id="active"></span></h3><span id="triple"></span></div>
@@ -120,9 +30,12 @@ dialog p{margin:8px 0 14px;line-height:1.5;color:#425c73}dialog h3{margin-top:16
 <button id="trial" title="Cyclically permute the types (T)"><span>Triality</span><span id="cycle"></span></button></section>
 </aside></main></div>
 <dialog id="help" aria-labelledby="heading"><div class="row"><h2 id="heading">Reading this atlas</h2><button id="close" aria-label="Close guide"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button></div>
+<h3>The triangle complex Δ(PG(2, 2))</h3>
+<p>The Fano plane PG(2, 2) has seven points and seven lines. Its 21 point–line flags give the vertices of the triangle complex, with one copy of each flag for each of the three types A, B and C.</p>
 <h3>A chamber is an ordered triangle</h3>
 <p>Choose three non-collinear points (p, q, r) in the Fano plane. There are 7 choices for p, 6 for q and 4 for r. These 168 triples give all the chambers.</p>
 <p>The three objects are point–line flags. A is p on the line through p and q. B is q on the line through q and r. C is r on the line through r and p. For instance, 4 | 145 means point 4 on the line containing 1, 4 and 5.</p>
+<p>The atlas reads the flags along p → q → r → p. With this convention A, B and C correspond to types 1, 3 and 2 in the preprint. For example, the lines of A and C meet at p, the point of A.</p>
 <h3>From a tree to a group</h3>
 <p>Write each number as a three-bit vector. The third point on the line through x and y is their sum x ⊕ y, computed by binary XOR. For example, 1 ⊕ 4 = 5.</p>
 <p>The leaves start at (1, 2, 4). The three inner points are their pairwise sums and the centre is their total sum. A move swaps the endpoints of both edges of its colour. Move 1 adds r to p, move 2 adds p to q, and move 3 adds q to r. Each changes exactly one flag.</p>
@@ -135,204 +48,9 @@ dialog p{margin:8px 0 14px;line-height:1.5;color:#425c73}dialog h3{margin-top:16
 <p>Triality sends (p, q, r) to (q, r, p), sending the old flags (A, B, C) to the new positions (C, A, B) respectively. Three applications return to the start.</p>
 <p>The 21 octagons form a cut diagram. After gluing, the surface has 63 vertices, 252 edges and 168 triangles. Its Euler characteristic is −21. It is non-orientable, with 23 crosscaps.</p>
 <p>Press <b>1</b>, <b>2</b> or <b>3</b> to move, <b>T</b> for triality and <b>R</b> to reset. Use the left and right arrow keys to browse octagons.</p>
+<h3>Source</h3>
+<p>Remi Delaby, Dimitri Leemans and Philippe Tranchida, <a href="https://doi.org/10.5802/alco.482" target="_blank" rel="noopener"><cite>Geometries with trialities arising from linear spaces</cite></a>, Algebraic Combinatorics <b>9</b> (2026), 379–402, Construction 1.</p>
+<p>Compare the <a href="../affine/index.html">affine plane AG(2, 3)</a>, where each point lies on four lines.</p>
 </dialog>
-<script>
-(()=>{
-'use strict';
-const $=id=>document.getElementById(id),ink='#152d48',gold='#ffca48',col=['#c52f28','#195fbd','#00795d'],pale=['#ffeded','#e5f0ff','#dcf7ee'],all=[1,2,3,4,5,6,7];
-const line=(x,y)=>[x,y,x^y].sort().join(''),flags=([p,q,r])=>[p+' | '+line(p,q),q+' | '+line(q,r),r+' | '+line(r,p)];
-const switchAt=([p,q,r],i)=>i===0?[p^r,q,r]:i===1?[p,q^p,r]:[p,q,r^q];
-const lines=[...new Set(all.flatMap(a=>all.filter(b=>b!==a).map(b=>line(a,b))))].sort();
-const cells=[],ch=[],lookup=new Map();
-for(let j=0;j<3;j++)for(let r of all){
- const L=lines.filter(x=>x.includes(r))[j],cell={L,r,label:r+' | '+L,i:cells.length,items:[]};cells.push(cell);
- let v=[Number([...L].find(n=>+n!==r)),all.find(n=>!L.includes(n)),r];
- for(let k=0;k<8;k++){
-  const c={v,k,cell,no:ch.length+1,flags:flags(v)};
-  cell.items.push(c);ch.push(c);lookup.set(v.join(''),c);v=switchAt(v,k%2)
- }
-}
-const find=v=>lookup.get(v.join(''));
-for(let c of ch){c.next=[0,1,2].map(i=>find(switchAt(c.v,i)));c.tau=find([c.v[1],c.v[2],c.v[0]])}
-const base=find([1,2,4]);
-let current=base,mode='all',mark=null,links=false,labels=true,picks=[],msg='',hover=null;
-const chart=$('chart'),press=(id,on)=>$(id).setAttribute('aria-pressed',String(on));
-const circle=(x,y,r,fill,stroke='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
-const text=(x,y,t,size,color=ink,weight=650)=>'<text x="'+x+'" y="'+(y+.345*size)+'" text-anchor="middle" font-size="'+size+'" fill="'+color+'" font-weight="'+weight+'">'+t+'</text>';
-const path=(a,b,color,width=1,extra='')=>'<path d="M'+a+'L'+b+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" '+extra+'/>';
-const interactive=(key,n,title,tab=false)=>'<g data-'+key+'="'+n+'" '+(tab?'tabindex="0" role="button" aria-label="'+title+'"':'')+'><title>'+title+'</title>';
-function tree(before,move){
- const pos=[null,[37,20],[273,20],[216,44],[155,139],[94,44],[155,94],[155,49]];
- // Keep the bottom two vertices separate on the vertical arm.
- 
- let [p,q,r]=current.v,vals=[0,p,q,p^q,r,p^r,q^r,p^q^r],h='';
- for(let [a,b,i] of [[7,3,0],[7,6,1],[7,5,2],[5,1,0],[3,2,1],[6,4,2]]){
-  h+=interactive('move',i,'Move '+(i+1))+path(pos[a],pos[b],'transparent',26)+path(pos[a],pos[b],col[i],move===i?9:5.7,'class="stripe" stroke-linecap="round"')+'</g>'
- }
- for(let n of all){
-  let [x,y]=pos[n],leaf=[1,2,4].indexOf(n),color=leaf<0?ink:col[leaf];
-  h+=circle(x,y,16.3,n===7?ink:'white',color,2);
-  if(leaf>=0)h+=text(x+(n===1?-24:24),y,'pqr'[leaf],17,color,700)
- }
- for(let n of all){
-  let [x,y]=pos[n],color=n===7?'white':ink;
-  h+='<g data-token="'+n+'">'+text(x,y,vals[n],18.7,color,700)+'</g>'
- }
- $('tree').innerHTML=h;
- if(before&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  let [a,b,c]=before.v,prev=[0,a,b,a^b,c,a^c,b^c,a^b^c];
-  for(let el of $('tree').querySelectorAll('[data-token]')){
-   let n=+el.dataset.token,o=prev.indexOf(vals[n]);if(n===o||!el.animate)continue;
-   let dx=pos[o][0]-pos[n][0],dy=pos[o][1]-pos[n][1],l=Math.hypot(dx,dy);
-   const shift=(x,y)=>'translate('+x+'px,'+y+'px)';
-   el.animate([{transform:shift(dx,dy)},{transform:shift(dx*.5+dy/l*11,dy*.5-dx/l*11)},{transform:shift(0,0)}],{duration:420,easing:'ease-in-out'})
-  }
- }
-}
-const polar=(x,y,r,k)=>[x+r*Math.cos((k-2)*Math.PI/4),y+r*Math.sin((k-2)*Math.PI/4)];
-function wedge(c,points,position,size,alt=false){
- let sel=c===current,m=current.next.indexOf(c),hit=mark!==null&&current.flags[mark]===c.flags[mark];
- let fill=sel?gold:m>=0?pale[m]:hit?'#ffe9a7':alt?'#f7faff':c.k%2?'#deebf8':'#eff6fd',edge=m>=0?col[m]:sel?ink:hit?'#b87e09':'#7893ad';
- return interactive('no',c.no,'Chamber '+c.no+' · ('+c.v.join(', ')+')')+'<path d="M'+points.join('L')+'Z" stroke-linejoin="round" stroke="'+edge+'" stroke-width="'+(sel?2:m>=0?1.8:1.04)+'" fill="'+fill+'"/>'+text(...position,c.no,size,m>=0?col[m]:ink,m>=0||sel?780:600)+'</g>'
-}
-function drawAtlas(W,H){
- 
- // Place every cell exactly once. Preserve point columns whenever space permits.
- const n=W/H>=1.43?7:W/H>=.80?5:W/H>=.53?4:3;
- const rows=Math.ceil(21/n),cw=142,r=65,step=151,VW=n*cw,VH=rows*step;
- chart.setAttribute('viewBox','0 0 '+VW+' '+VH);
- let h='',pins=[];
- for(let cell of cells){
-  let row=Math.floor(cell.i/n),count=Math.min(n,21-row*n),x=(cell.i%n+.5+(n-count)*.5)*cw,y=64+step*row;
-  const on=cell===current.cell;
-  if(on)h+='<rect x="'+(x-69)+'" y="'+(y-64)+'" width="138" height="149" rx="14" fill="#dceaf8" stroke="#90adc8" stroke-width="1.25"/>';
-  for(let c of cell.items){
-   let a=polar(x,y,r,c.k-.5),b=polar(x,y,r,c.k+.5);
-   h+=wedge(c,[[x,y],a,b],polar(x,y,r*.632,c.k),c.no>=100?14.4:15.5);
-   pins[c.no]=polar(x,y,r*.924,c.k)
-  }
-  h+=circle(x,y,on?5:3.5,on?col[2]:'#779ab0','white',1.45);
-  h+=interactive('flag',cell.i,'Select the eight chambers at C = '+cell.label)+'<rect x="'+(x-40)+'" y="'+(y+63)+'" width="80" height="21" rx="6" fill="'+(on?ink:'#f0f5fa')+'"/>'+text(x,y+73.5,cell.label,15.2,on?'white':'#44627d',on?750:590)+'</g>'
- }
- let a=pins[current.no],b=pins[current.next[2].no];
- if(links){
-  let mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],u=Math.hypot(dx,dy);
-  let mx2=Math.max(15,Math.min(VW-15,mx-dy/u*45)),my2=Math.max(15,Math.min(VH-15,my+dx/u*45));
-  let p='<path pointer-events="none" fill="none" d="M'+a+' Q'+mx2+' '+my2+' '+b+'" ';
-  h+=p+'stroke="white" stroke-width="6"/>'+p+'stroke="'+col[2]+'" stroke-width="3" stroke-dasharray="6 4"/>'
- }
- for(let pt of [a,b])h+=circle(...pt,5,col[2],'white',1.8);
- return h
-}
-function drawLocal(){
- chart.setAttribute('viewBox','-264 -264 528 528');let h='',lab='';
- for(let c of current.cell.items){
-  let k=c.k,a=polar(0,0,162,k-.5),b=polar(0,0,162,k+.5),end=polar(0,0,249,k);
-  h+=wedge(c,[[0,0],a,b],polar(0,0,99,k),22);
-  h+=wedge(c.next[2],[a,b,end],polar(0,0,181,k),20,true);
-  let i=k%2,side=c.flags[i];
-  if(labels)lab+='<rect x="'+(a[0]-37)+'" y="'+(a[1]-14)+'" width="74" height="28" rx="13" fill="'+col[i]+'" stroke="white" stroke-width="2"/>'+text(...a,side,15,'white',720);
-  h+=path(a,b,col[2],1.7);
- }
- for(let c of current.cell.items){
-  let end=polar(0,0,162,c.k+.5);h+=path([0,0],end,col[c.k%2],2);
- }
- let c=current.cell;
- h+=lab+'<rect x="-45" y="-17" width="90" height="34" rx="16" stroke="white" stroke-width="2" fill="'+col[2]+'"/>'+text(0,0,c.label,18,'white');
- return h
-}
-const pos=[null,[260,40],[26,446],[143,243],[494,446],[377,243],[260,446],[260,311]];
-function drawPlane(){
- chart.setAttribute('viewBox','-18 0 562 496');let h='';
- const paths={'123':[1,2],'145':[1,4],'246':[2,4],'167':[1,6],'257':[2,5],'347':[4,3]};
- const ordered=lines.slice().sort((a,b)=>+current.flags.some(v=>v.endsWith(a))-+current.flags.some(v=>v.endsWith(b)));
- for(let l of ordered){
-  let i=current.flags.findIndex(v=>v.endsWith(l)),em=i!==-1&&(mark===null||mark===i)&&!picks.length;
-  let c=em?col[i]:'#9bb0c6',w=em?6:3;
-  h+=l==='356'?circle(260,311,135.2,'none',c,w):path(pos[paths[l][0]],pos[paths[l][1]],c,w);
- }
- let basis=picks.length?picks:current.v;
- for(let a of all){
-  let [x,y]=pos[a],i=basis.indexOf(a),on=i!==-1,valid=!picks.includes(a)&&!(picks.length===2&&a===(picks[0]^picks[1]));
-  h+=interactive('point',a,'Point '+a,true);
-  if(on)h+=circle(x,y,30,'white',mark===i?ink:'white',2);
-  h+=circle(x,y,24,on?col[i]:'white',on?col[i]:valid?ink:'#bcc8d8',2.8)+text(x,y,a,24,on?'white':valid?ink:'#97a9bb',750);
-  if(on)h+=circle(x+23,y-20,13,'white',col[i],1.7)+text(x+23,y-20,'pqr'[i],16,col[i],750);
-  h+='</g>'
- }
- return h
-}
-function display(){
- let W=$('viewport').clientWidth,H=$('viewport').clientHeight;
- chart.innerHTML=mode==='all'?drawAtlas(W,H):mode==='local'?drawLocal():drawPlane();
- let legend=mode==='plane'?['p','q','r']:['Move 1','Move 2','Move 3'];
- $('legend').innerHTML=(mode==='plane'?'':'<span><i style="--color:#ffca48"></i>Active</span>')+legend.map((t,i)=>'<span><i style="--color:'+col[i]+'"></i>'+t+(mode==='plane'?' = '+(picks.length?picks[i]||'…':current.v[i]):'')+'</span>').join('');
- $('partner').textContent=mode==='all'?'Link pair':mode==='local'?'Labels':'Clear picks';
- if(mode==='plane')$('partner').removeAttribute('aria-pressed');else press('partner',mode==='all'?links:labels);
- $('partner').disabled=mode==='plane'&&!picks.length;
- let note=mode==='all'?'<b>21 octagons</b> · 8 chambers each.<span class="long"> Choose a triangle or its C label.</span>':mode==='local'?'<b>C = '+current.cell.label+'</b> · The eight outer triangles are the move 3 partners.':msg||(!picks.length?'Pick three non-collinear points in order.<span class="long"> The circle is also a line.</span>':'Choose point <b>'+('pqr'[picks.length])+'</b>.');
- $('notes').innerHTML=note;
- for(let id of ['all','local','plane'])press(id,mode===id);
- for(let id of ['next','prev'])$(id).hidden=mode==='plane';
-}
-function update(before=null,i=-1){
- $('active').textContent='Chamber '+current.no;
- $('triple').innerHTML='('+current.v.map((a,j)=>'<span style="color:'+col[j]+'">'+a+'</span>').join(', ')+')';
- $('cycle').textContent='('+current.v.join(', ')+') → ('+current.tau.v.join(', ')+')';
- for(let j=0;j<3;j++){
-  $('chip'+j).innerHTML='<b>'+'ABC'[j]+'</b><span>'+current.flags[j]+'</span>';
-  press('chip'+j,j===mark);
-  $('value'+j).textContent=current.v[j]+' → '+current.next[j].v[j];
-  $('move'+j).classList.toggle('flash',j===i)
- }
- $('status').innerHTML=mark!==null?'Eight chambers contain '+('ABC'[mark])+' = '+current.flags[mark]+'. Select it again to clear.':i===3?'Triality cycles the three flags. Apply it twice more to return.':i>=0?'Move '+(i+1)+' replaces '+('pqr'[i])+' by '+before.v[i]+' ⊕ '+before.v[(i+2)%3]+' = '+current.v[i]+'.': 'Each label gives a point and a line. Select one to find its eight chambers.';
- tree(before,i);display()
-}
-function visit(c,i=-1){
- let before=current;current=c;picks=[];msg='';
- if(mark!==null&&before.flags[mark]!==c.flags[mark])mark=null;
- update(before,i)
-}
-function move(i){visit(current.next[i],i)}
-function browse(n){let c=cells[(current.cell.i+n+21)%21];visit(c.items[current.k])}
-function pick(p){
- if(picks.includes(p)){msg='Pick a different point.';display();return}
- if(picks.length===2&&p===(picks[0]^picks[1])){msg='Those three points lie on one line. Choose another point.';display();return}
- picks.push(p);msg='';
- if(picks.length===3){visit(find(picks));return}display()
-}
-function act(e){
- let g=e.target.closest('[data-no],[data-flag],[data-point],[data-move]');if(!g)return;
- if(g.dataset.no){let c=ch[g.dataset.no-1];visit(c,current.next.indexOf(c))}
- if(g.dataset.flag){let cell=cells[+g.dataset.flag];if(current.cell===cell){mark=mark===2?null:2;update()}else{visit(cell.items[0]);mark=2;update()}}
- if(g.dataset.point)pick(+g.dataset.point);
- if(g.dataset.move)move(+g.dataset.move)
-}
-for(let j=0;j<3;j++){
- let chip=document.createElement('button'),b=document.createElement('button');
- chip.id='chip'+j;chip.className='chip';chip.onclick=()=>{mark=mark===j?null:j;picks=[];msg='';if(mark!==null&&mode!=='all')mode='all';update()};$('chips').append(chip);
- b.id='move'+j;b.className='move';b.innerHTML='<span class="key">'+(j+1)+'</span>Move '+(j+1)+'<span id="value'+j+'" class="change"></span>';
- b.onclick=()=>move(j);$('moves').append(b);
- chip.style.cssText=b.style.cssText='--col:'+col[j]+';--pale:'+pale[j]
-}
-$('tree').onclick=chart.onclick=act;
-chart.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e)}};
-for(let id of ['all','local','plane'])$(id).onclick=()=>{mode=id;mark=null;picks=[];msg='';update()};
-$('partner').onclick=()=>{if(mode==='all')links=!links;else if(mode==='local')labels=!labels;else{picks=[];msg=''}display()};
-$('next').onclick=()=>browse(1);$('prev').onclick=()=>browse(-1);
-$('trial').onclick=()=>visit(current.tau,3);
-$('reset').onclick=()=>{links=false;labels=true;mark=null;visit(base)};
-$('guide').onclick=()=>$('help').showModal();$('close').onclick=()=>$('help').close();
-window.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.altKey||e.metaKey||$('help').open)return;
- let k=e.key.toLowerCase();
- if(['1','2','3'].includes(k))move(+k-1);
- else if(k==='r')$('reset').click();else if(k==='t')$('trial').click();
- else if(k==='arrowleft'||k==='arrowright')browse(k==='arrowleft'?-1:1);
- else if(k==='escape'){picks=[];msg='';mark=null;update()}else return;
- e.preventDefault()
-});
-new ResizeObserver(display).observe($('viewport'));update()
-})();
-</script>
+<script src="../triangle.js?v=1"></script>
 </body></html>
