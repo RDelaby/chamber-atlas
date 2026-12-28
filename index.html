@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#eaf2ff">
-<meta name="description" content="Draw a three-edge-coloured tree and explore its chambers, or explore the triangle complex of the Fano plane, affine plane or a complete graph. Follow the construction of a map on the sphere and a hypermap on the torus.">
+<meta name="description" content="Draw a three-edge-coloured tree and explore its chambers, or compare the triangle complexes of the Fano plane and the affine plane AG(2, 3). Follow the construction of a map on the sphere and a hypermap on the torus.">
 <title>Chamber Atlas · From coloured graphs to chambers</title>
 <link rel="preload" href="./dm.ttf" as="font" type="font/ttf" crossorigin>
 <style>
@@ -112,7 +112,8 @@ figcaption a{font-weight:650;color:var(--ink);text-decoration:underline;text-und
  #triangle-complex{border-top:1px solid #27356438}
  #triangle-complex .intro{padding-top:clamp(23px,2.8vw,40px)}
  #triangle-heading{font-size:clamp(32px,3.55vw,47px);letter-spacing:-.05em;line-height:1.08}
- .planes .caption sub{font-size:.65em;line-height:0}
+ @media(min-width:536px){.planes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(min-width:1001px){.planes .figure{aspect-ratio:1.75}}
  .trees .caption h2{font-size:clamp(22px,1.8vw,25px)}
  .resources .citation p+p{font-size:14px;margin-top:8px}
  @media(min-width:1001px){
@@ -121,14 +122,6 @@ figcaption a{font-weight:650;color:var(--ink);text-decoration:underline;text-und
   .trees .caption p{font-size:clamp(13px,1.05vw,14px)}
  }
  @media(min-width:1001px) and (max-width:1160px){.trees .caption svg{display:none}}
- @media(min-width:781px) and (max-width:1000px){
-  .planes{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-  .planes .caption svg{display:none}.planes .caption p{font-size:14px}.planes .caption h2{font-size:21px}
- }
- @media(min-width:536px) and (max-width:780px){
-  .planes>.item:last-child{width:calc(50% - 9px);justify-self:center;grid-column:1/-1}
-  .planes .caption svg{display:none}
- }
  @media(max-width:1110px){
   nav{gap:17px;font-size:14px}.short{display:none}.studio{font-size:14px;padding:9px 11px}.studio svg{display:none}
  }
@@ -214,7 +207,7 @@ figcaption a{font-weight:650;color:var(--ink);text-decoration:underline;text-und
  <section class="wrap" id="triangle-complex" aria-labelledby="triangle-heading">
   <div class="intro">
    <h2 id="triangle-heading">Triangle complex</h2>
-   <p>Choose an ordered triangle and follow its three flags. Triality cycles the types in all three examples. Which ones also have a duality?</p>
+   <p>In both complexes, each side belongs to exactly two chambers. Cross a side to change one flag, or use triality to cycle the three types.</p>
   </div>
   <div class="gallery planes">
    <a class="item" href="./fano/index.html">
@@ -267,36 +260,6 @@ figcaption a{font-weight:650;color:var(--ink);text-decoration:underline;text-und
      </svg>
     </div>
    </a>
-   <a class="item" href="./complete/index.html">
-    <div class="figure">
-     <svg viewBox="-270 -270 540 540" role="img" aria-label="K₆ with directed edges from 1 to 3, 3 to 5 and 5 to 1.">
-      <g fill="none" stroke="#7b90ad" stroke-width="2.7" stroke-linejoin="round">
-       <path d="M0 -216 187 -108 187 108 0 216 -187 108 -187 -108Z"/>
-       <path d="M0 -216V216M-187 -108 187 108M-187 108 187 -108M-187 -108H187L0 216Z"/>
-      </g>
-      <path d="M0 -216 187 108H-187Z" fill="#ffca4845"/>
-      <g stroke-width="8" fill="none">
-       <path d="M0 -216 187 108" stroke="#c52f28"/><path d="M187 108H-187" stroke="#195fbd"/><path d="M-187 108 0 -216" stroke="#00795d"/>
-      </g>
-      <g stroke="white" stroke-width="2.7" stroke-linejoin="round">
-       <path d="M22 0 -14 -15 -10 0 -14 15Z" transform="translate(93.5 -54) rotate(60)" fill="#c52f28"/>
-       <path d="M22 0 -14 -15 -10 0 -14 15Z" transform="translate(0 108) rotate(180)" fill="#195fbd"/>
-       <path d="M22 0 -14 -15 -10 0 -14 15Z" transform="translate(-93.5 -54) rotate(-60)" fill="#00795d"/>
-      </g>
-      <g fill="white" stroke="#152d48" stroke-width="3">
-       <circle cx="187" cy="-108" r="25"/><circle cy="216" r="25"/><circle cx="-187" cy="-108" r="25"/>
-      </g>
-      <g stroke="white" stroke-width="5">
-       <circle cy="-216" r="28" fill="#c52f28"/><circle cx="187" cy="108" r="28" fill="#195fbd"/><circle cx="-187" cy="108" r="28" fill="#00795d"/>
-      </g>
-      <g text-anchor="middle" font-weight="700" font-size="26">
-       <g fill="white"><text y="-207">1</text><text x="187" y="117">3</text><text x="-187" y="117">5</text></g>
-       <g fill="#152d48"><text x="187" y="-99">2</text><text y="225">4</text><text x="-187" y="-99">6</text></g>
-      </g>
-     </svg>
-    </div>
-    <div class="caption"><div><h2>Complete graph K<sub>n</sub></h2><p>3 ≤ n ≤ 12 · Duality by edge reversal</p></div></div>
-   </a>
   </div>
   <div class="resources">
    <a class="item" href="./diagrams/index.html">
@@ -333,7 +296,7 @@ figcaption a{font-weight:650;color:var(--ink);text-decoration:underline;text-und
    <article class="citation" id="triangle-complexes">
     <h2>About the construction</h2>
     <p>Rémi Delaby, Dimitri Leemans and Philippe Tranchida, <a href="https://doi.org/10.5802/alco.482"><cite>Geometries with trialities arising from linear spaces</cite></a>, Algebraic Combinatorics <b>9</b> (2026), no. 2, 379–402.</p>
-    <p><a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=2">Affine illustration, p. 379</a> · <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=6">Construction 1, p. 383</a> · <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=14">Complete graphs, p. 391</a></p>
+    <p><a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=2">Affine illustration, p. 379</a> · <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=6">Construction 1, p. 383</a> · <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=13">Duality, p. 390</a></p>
    </article>
   </div>
  </section>
