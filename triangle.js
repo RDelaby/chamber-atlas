@@ -105,7 +105,7 @@ function drawAtlas(W,H){
  const rows=Math.ceil(cells.length/n),cw=affine?198:142,r=affine?91:65,step=affine?211:151,VW=n*cw,VH=rows*step;
  const top=affine?93:64, labY=affine?101:73.5;
  chart.setAttribute('viewBox','0 0 '+VW+' '+VH);
- let h='',pins=[];
+ let h='',captions='',pins=[];
  for(let cell of cells){
   let row=Math.floor(cell.i/n),count=Math.min(n,cells.length-row*n),x=(cell.i%n+.5+(n-count)*.5)*cw,y=top+step*row;
   const on=cell===current.cell;
@@ -119,7 +119,7 @@ function drawAtlas(W,H){
    pins[c.no]=polar(x,y,r*Math.cos(Math.PI/sides),c.k)
   }
   h+=circle(x,y,on?5:3.5,on?col[2]:'#779ab0','white',1.45);
-  h+=interactive('flag',cell.i,'Select the '+countName+' chambers at C = '+cell.label)+'<rect x="'+(x-40)+'" y="'+(y+labY-10.5)+'" width="80" height="21" rx="6" fill="'+(on?ink:'#f0f5fa')+'"/>'+text(x,y+labY,cell.label,affine?17:15.2,on?'white':'#44627d',on?750:590)+'</g>'
+  captions+=interactive('flag',cell.i,'Select the '+countName+' chambers at C = '+cell.label)+'<rect x="'+(x-40)+'" y="'+(y+labY-10.5)+'" width="80" height="21" rx="6" fill="'+(on?ink:'#f0f5fa')+'"/>'+text(x,y+labY,cell.label,affine?17:15.2,on?'white':'#44627d',on?750:590)+'</g>'
  }
  let a=pins[current.no],b=pins[current.next[2].no];
  if(links){
@@ -129,7 +129,7 @@ function drawAtlas(W,H){
   h+=p+'stroke="white" stroke-width="6"/>'+p+'stroke="'+col[2]+'" stroke-width="3" stroke-dasharray="6 4"/>'
  }
  for(let pt of [a,b])h+='<g class="pairpin">'+circle(...pt,5,col[2],'white',1.8)+'</g>';
- return h
+ return h+captions
 }
 function drawLocal(){
  chart.setAttribute('viewBox','-264 -264 528 528');let h='',lab='';
