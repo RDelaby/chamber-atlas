@@ -1,0 +1,137 @@
+/* The drawings keep their own palettes. This layer is for the surrounding page. */
+@media screen {
+  :root {
+    color-scheme: light;
+    --ink: #182446;
+    --sub: #3d4c6a;
+    --line: #cdd6eb;
+    --border: var(--line);
+    --soft: #edf0fc;
+    --hover: #e4e9fc;
+    --accent: #334784;
+    --deep: #263662;
+    --sky: url("./media/daybreak.webp");
+    --panel-shadow: 0 2px 5px #344d8a09, 0 12px 32px -12px #33488030;
+    background: #e7eefb;
+  }
+  body {
+    background: transparent;
+    color: var(--ink);
+    isolation: isolate;
+  }
+  /* A single, stationary image keeps the same scale on short and long pages. */
+  body::before {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(#d3eaff29, #e1f1ff47 85%),
+                linear-gradient(120deg, #5499f84d, #66b2ff40 55%, #709ffe30),
+                var(--sky) center 28% / cover no-repeat;
+    background-blend-mode: normal, color, normal;
+  }
+  header {
+    background: #f9fbffdd;
+    border-color: #ffffffc9;
+    box-shadow: 0 1px 0 #47549117;
+  }
+  ::selection { color: var(--ink); background: #d3ddff; }
+  :is(a, button, select, input, video, [tabindex]):focus-visible {
+    outline-color: #354ba2;
+  }
+
+  /* The gallery captions sit directly on the sky. */
+  body > header nav { color: #334366; }
+  body > header nav a:not(.studio):hover { color: var(--accent); }
+  .intro p, .caption p { color: #202f50; }
+  .intro h1 { color: #172241; }
+  .item .figure {
+    border-radius: 16px;
+    background: radial-gradient(ellipse at 50% 45%, #ffffffed, #f8faffab 75%, #f3f5ff85);
+    box-shadow: inset 0 0 0 1px #ffffffed, var(--panel-shadow);
+  }
+  .figure::before, #scene::before { content: none; }
+  .gallery .item:is(:hover, :focus-visible) .figure {
+    box-shadow: inset 0 0 0 1.5px #fff, 0 10px 28px #32497830;
+  }
+  .gallery .item:is(:hover, :focus-visible) h2 { color: #233575; }
+  .film { background: #f8faffcf; border-color: white; }
+  .film video { border-color: #fff; box-shadow: var(--panel-shadow); }
+  header .studio, .film .action, .bar .dark, #app #play {
+    background: linear-gradient(110deg, var(--deep), var(--accent));
+    box-shadow: 0 3px 9px #202e681c;
+  }
+  header .studio:is(:hover, :focus-visible), .film .action:hover,
+  .bar .dark:hover:enabled, #app #play:hover {
+    background: #3a5093;
+  }
+
+  /* Use a quiet centre behind the 3D surfaces, labels and Fano diagrams. */
+  #scene {
+    background: radial-gradient(ellipse, #fcfdffdf 0%, #fbfcff9c 48%, #f6f8ff0a 85%);
+  }
+  #scene :is(footer p, .legend, #footer) { color: #202f50; }
+  #app aside, #app #controls {
+    background: #fcfdfff2;
+    border-color: #c6d1ed;
+  }
+  #app nav, #app #group, .card .seg, .card .tools {
+    background: var(--soft);
+    border-color: #d6def3;
+  }
+  #app nav button:not([aria-pressed=true]) { color: #364361; }
+  #app nav button[aria-pressed=true], #app .tools button[aria-pressed=true],
+  .card .seg [aria-pressed=true], #app [aria-pressed=true] .check {
+    background: var(--deep);
+  }
+  #scene .layers button[aria-pressed=false] {
+    background: #f6f8ffeb;
+    border-color: #c6cfe5;
+    color: #485779;
+  }
+  #scene .layers button:hover { background: var(--hover); }
+  #app aside .move:not(:hover, .flash), .card .moves button:not(:hover, .active) {
+    background: #ffffffc9;
+    border-color: #cbd4e9;
+  }
+
+  /* Tree studio. Keep the alignment grid, with little texture under the tokens. */
+  .card {
+    background: #fcfdffec;
+    box-shadow: var(--panel-shadow);
+    border-color: white;
+  }
+  .card .board {
+    background: radial-gradient(#7386af58 .8px, transparent 1px) center / 20px 20px,
+                linear-gradient(#f9fbffbc, #f9fbffbc),
+                var(--sky) left center / cover no-repeat;
+    border-color: #c8d3ed;
+  }
+  .card .a { --col: #b9302a; }
+  .card .b { --col: #165cbf; }
+  .card .c { --col: #006f54; }
+
+  /* The flat diagrams have a paper rectangle in both the proof and example views. */
+  nav[aria-label="Diagram options"], main > #help {
+    background: #fbfcffe6;
+    color: var(--sub);
+    border-color: var(--line);
+  }
+  nav[aria-label="Diagram options"] button[aria-pressed=true] { background: var(--deep); }
+  #view > svg > rect:first-child[width="1460"][height="900"] { fill-opacity: .83; }
+}
+
+@media screen and (orientation: portrait) {
+  body::before { background-position: center, center, 22% center; }
+}
+
+@media screen and (prefers-contrast: more), screen and (forced-colors: active) {
+  :root { --sky: none; background: white; --sub: #192342; }
+  body::before { display: none; }
+  .item .figure, .card, .card .board, #scene, #app aside, header {
+    background: white;
+    box-shadow: none;
+    border-color: currentColor;
+  }
+}
