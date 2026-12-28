@@ -99,7 +99,7 @@ dialog .pair{margin:12px 0;gap:14px;align-items:flex-start}dialog .pair p{margin
 @media(max-width:630px){#summary #name{font-size:17px}#tree{height:84px}nav button{min-width:0;padding:0 10px}.flat #plot{bottom:42px}.stats{gap:6px}.stats span{text-align:center}.stats b{display:block}#current{font-size:13px}}
 @media(max-width:390px){nav button{padding:0 7px;font-size:13px}.extras button{padding-inline:3px}#summary #name{font-size:15px}}
 </style>
-<link rel="stylesheet" href="../atlas.css?v=6a02dcc4a5" media="screen"></head>
+<link rel="stylesheet" href="../atlas.css?v=dc2badc262" media="screen"></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="orb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.7" ry="9.5"/><path d="M2.5 12q9.5 6.7 19 0M3.3 8q8.7 5.3 17.4 0"/></symbol>
@@ -190,7 +190,7 @@ function buildMesh(d,N){
      grid.push(row);
    }
  }
- return {src:new Float32Array(verts.flat()),idx:new Int32Array(tris.flat()),buf:new Float32Array(verts.length*4)}
+ return {src:new Float32Array(verts.flat()),idx:new Int32Array(tris.flat()),buf:new Float32Array(verts.length*5)}
 }
 // The zero set in S³ of cos²(t) sin(4a) − sin²(t) sin(4b).
 // Project from the middle of an unused square between the two circles.
@@ -285,7 +285,7 @@ function raster(d,M,fast){
  let scale=rad*K;
  let rgba=new Uint32Array(img.data.buffer);
  rgba.fill(0);owners.fill(-1);zbuf.fill(-1.5);
- for(let i=0,v=0;i<src.length;i+=7,v+=4){
+ for(let i=0,v=0;i<src.length;i+=7,v+=5){
    let x=src[i],y=src[i+1],z=src[i+2];
    buf[v]=cx+scale*(a*x+b*y+c*z);buf[v+1]=cy-scale*(g*x+h*y+j*z);buf[v+2]=l*x+m*y+n*z;
    x=src[i+3];y=src[i+4];z=src[i+5];
@@ -293,6 +293,9 @@ function raster(d,M,fast){
    let key=nx*-.44+ny*.61+nz*.65;
    let sp=Math.max(0,-nx*.31+ny*.48+nz*.822);
    let rim=1-nz;
+   // The fifth component carries a faint lavender reflection on the lower right.
+   // Use view-space normals so it follows the curvature as the model turns.
+   buf[v+4]=clamp(.24+.54*nx-.58*ny,0,1);
    buf[v+3]=clamp(.17+.49*(key+.55)*.72+.205*nz+.095*ny+.175*Math.pow(sp,18)+.24*Math.pow(rim,4)-.19*src[i+6],0,1.04)
  }
  let paints=d.faces.map(f=>{
@@ -303,7 +306,7 @@ function raster(d,M,fast){
    return 0
  });
  for(let q=0;q<idx.length;q+=4){
-   let A=idx[q]*4,B=idx[q+1]*4,C=idx[q+2]*4,id=d.perm[idx[q+3]];
+   let A=idx[q]*5,B=idx[q+1]*5,C=idx[q+2]*5,id=d.perm[idx[q+3]];
    let ax=buf[A],ay=buf[A+1],bx=buf[B],by=buf[B+1],cx1=buf[C],cy1=buf[C+1];
    let x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx1)-.5)),x1=Math.min(W-1,Math.floor(Math.max(ax,bx,cx1)-.5)),
      y0=Math.max(0,Math.ceil(Math.min(ay,by,cy1)-.5)),y1=Math.min(H-1,Math.floor(Math.max(ay,by,cy1)-.5));
@@ -312,10 +315,15 @@ function raster(d,M,fast){
    if(abs(det)<1e-8)continue;
    let inv=1/det,ux=ey*inv,vx=-dy*inv,uy=-ex*inv,vy=dx*inv;
    let z=buf[A+2],dz=buf[B+2]-z,ez=buf[C+2]-z,s=buf[A+3],ds=buf[B+3]-s,es=buf[C+3]-s;
-   let t=paints[id],red=t===1?184:t===2?182:t===3?108:95,gr=t===1?100:t===2?141:t===3?169:136,bl=t===1?13:t===2?53:t===3?203:180,
-   dr=t===1?84:t===2?77:t===3?87:139,dg=t===1?123:t===2?100:t===3?67:109,db=t===1?95:t===2?118:t===3?59:80;
+   const sky=buf[A+4],du=buf[B+4]-sky,dv=buf[C+4]-sky;
+   // Keep the exact gold, residue and hover colours. The grouped faces
+   // take much less reflected light so their eight hues stay distinct.
+   let t=paints[id],reflection=t===0 ? 1 : t>=4 ? .34 : 0;
+   let red=t===1?184:t===2?182:t===3?108:90,gr=t===1?100:t===2?141:t===3?169:133,bl=t===1?13:t===2?53:t===3?203:193,
+   dr=t===1?84:t===2?77:t===3?87:127,dg=t===1?123:t===2?100:t===3?67:107,db=t===1?95:t===2?118:t===3?59:71;
    if(t>=4){
-     let a=tints[t-4]; red=a[0]*.39;gr=a[1]*.45;bl=a[2]*.55;dr=a[0]-red+6;dg=a[1]-gr+5;db=a[2]-bl+4
+     let a=tints[t-4]; red=a[0]*.39;gr=a[1]*.45;bl=a[2]*.52+12;
+     dr=a[0]-red+3;dg=a[1]-gr+4;db=a[2]-bl+10
    }
    for(let y=y0;y<=y1;y++){
     let u=(x0+.5-ax)*ux+(y+.5-ay)*uy,v=(x0+.5-ax)*vx+(y+.5-ay)*vy,k=y*W+x0;
@@ -324,7 +332,8 @@ function raster(d,M,fast){
      let depth=z+u*dz+v*ez;if(depth<zbuf[k])continue;
      zbuf[k]=depth;owners[k]=id;
      let L=s+u*ds+v*es;
-     rgba[k]=0xff000000|Math.min(255,red+dr*L)|Math.min(255,gr+dg*L)<<8|Math.min(255,bl+db*L)<<16;
+     const glow=reflection*(sky+u*du+v*dv);
+     rgba[k]=0xff000000|Math.min(255,red+dr*L+20*glow)|Math.min(255,gr+dg*L-10*glow)<<8|Math.min(255,bl+db*L)<<16;
     }
    }
  }

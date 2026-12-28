@@ -1,4 +1,4 @@
-/* The drawings keep their own palettes. This layer is for the surrounding page. */
+/* Atlas page colours and screen-only tints for neutral diagram faces. */
 @media screen {
   :root {
     color-scheme: light;
@@ -133,5 +133,38 @@
     background: white;
     box-shadow: none;
     border-color: currentColor;
+  }
+}
+
+/* Soft ambient light behind the open figures. Keep the original SVG
+   colours for highlights, labels, hovering, printing and high contrast. */
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  #scene {
+    background: radial-gradient(ellipse at 51% 47%, #f5f9ffac, #e7f2ff54 57%, transparent 90%);
+  }
+  #scene #shade {
+    background: radial-gradient(ellipse, #293e8642, #6379be24 52%, transparent 71%);
+  }
+  #app aside {
+    background: linear-gradient(145deg, #f8fbffeb, #edf4ffdb 48%, #f4f3ffe6);
+  }
+  #app #controls, #nets {
+    background: linear-gradient(110deg, #f2f5ffe6, #ebf4ffce);
+  }
+  #view > svg > rect:first-child[width="1460"][height="900"] {
+    fill: #f4f8ff;
+    fill-opacity: .68;
+  }
+  .card:has(#diagram) {
+    background: linear-gradient(160deg, #fbfcfff0, #eff6ffd9 50%, #faf8fff0);
+  }
+  :where(#view polygon.touch[fill="#f3f6f7"]) { fill: #e2edff; }
+  :where(#view polygon.touch[fill="white"]) { fill: #f1f4ff; }
+  :where([data-no] > path[fill="#deebf8"]) { fill: #d3e4ff; }
+  :where([data-no] > path[fill="#eff6fd"]) { fill: #e9edff; }
+  :where([data-no] > path[fill="#f7faff"]) { fill: #edf4ff; }
+  :where(#diagram [data-go] > polygon[fill="#dcebf8"]) { fill: #d2e5ff; }
+  :where(#diagram [data-go] > polygon[fill="#f0f5fb"], #detail path[fill="#f0f5fb"]) {
+    fill: #e9edff;
   }
 }
