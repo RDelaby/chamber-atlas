@@ -136,8 +136,8 @@
   }
 }
 
-/* Soft ambient light behind the open figures. Keep the original SVG
-   colours for highlights, labels, hovering, printing and high contrast. */
+/* Soft ambient light behind the open figures. Leave labels, hover,
+   printing and high contrast to each diagram's original styles. */
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
   #scene {
     background: radial-gradient(ellipse at 51% 47%, #f5f9ffac, #e7f2ff54 57%, transparent 90%);
@@ -158,8 +158,18 @@
   .card:has(#diagram) {
     background: linear-gradient(160deg, #fbfcfff0, #eff6ffd9 50%, #faf8fff0);
   }
-  :where(#view polygon.touch[fill="#f3f6f7"]) { fill: #e2edff; }
+  :where(#view polygon.touch[fill="#f3f6f7"]) { fill: #e7effe; }
   :where(#view polygon.touch[fill="white"]) { fill: #f1f4ff; }
+  /* Separate the blue neighbour from the newly blue paper. */
+  :where(#view polygon.touch[fill="#e8f2ff"], [data-no] > path[fill="#e5f0ff"]) {
+    fill: #bcdcff;
+  }
+  :where(#view rect.touch[fill="#e8f2ff"]) { fill: #d7eaff; }
+  #app #chip1, #objects button.b, #moves #move1:not(.move) {
+    color: #15549f;
+    background: #d7eaff;
+  }
+  #steps button[aria-current=step] { background: #dbe9ff; }
   :where([data-no] > path[fill="#deebf8"]) { fill: #d3e4ff; }
   :where([data-no] > path[fill="#eff6fd"]) { fill: #e9edff; }
   :where([data-no] > path[fill="#f7faff"]) { fill: #edf4ff; }
