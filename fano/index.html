@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../atlas.css?v=f971f47178" media="screen"></head>
 <body data-plane="fano"><div id="app">
 <header>
-<a href="../index.html" aria-label="Chamber Atlas"><svg aria-hidden="true" width="36" height="38" viewBox="0 0 36 38" fill="none" stroke="#152d48" stroke-width="2.2" stroke-linejoin="round"><path fill="#dcecfb" d="M18 2 33 11V28L18 36 3 28V11Z"/><path fill="#ffce50" d="M3 11 18 2 33 11 18 19Z"/><path d="M3 11 18 19 33 11M18 19V36M3 28 18 19 33 28"/><circle cx="18" cy="19" r="3" fill="white"/></svg><span>Chamber Atlas</span></a>
+<a href="../index.html#triangle-complex" aria-label="Chamber Atlas · Triangle complex"><svg aria-hidden="true" width="36" height="38" viewBox="0 0 36 38" fill="none" stroke="#152d48" stroke-width="2.2" stroke-linejoin="round"><path fill="#dcecfb" d="M18 2 33 11V28L18 36 3 28V11Z"/><path fill="#ffce50" d="M3 11 18 2 33 11 18 19Z"/><path d="M3 11 18 19 33 11M18 19V36M3 28 18 19 33 28"/><circle cx="18" cy="19" r="3" fill="white"/></svg><span>Chamber Atlas</span></a>
 <nav aria-label="View"><button id="all">Chambers</button><button id="local">Close-up</button><button id="plane">Fano plane</button></nav>
 <div class="extras"><button id="guide" title="Guide" aria-label="Guide"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M12 16.4v-5.3m0-3.5v.2" stroke-width="2.4"/></svg><span>Guide</span></button><button id="reset" title="Reset" aria-label="Reset"><svg class="ico" viewBox="0 0 24 24"><path d="M3.6 10a8.6 8.6 0 1 1 1.3 7.6M3.4 4.6V10H9"/></svg><span>Reset</span></button></div>
 </header>
@@ -19,7 +19,7 @@
 <aside>
 <section id="summary"><div class="row"><h1>The Fano plane</h1><span id="group">GL(3, 2)</span></div>
 <div class="stats"><span><b>63</b> objects</span><em></em><span><b>252</b> incidences</span><em></em><span><b>168</b> chambers</span></div>
-<div class="refline"><span>Triangle complex</span><a href="https://doi.org/10.5802/alco.482" target="_blank" rel="noopener" title="Geometries with trialities arising from linear spaces (2026)">Delaby, Leemans &amp; Tranchida ↗</a></div></section>
+<div class="refline"><span><a href="../index.html#triangle-complex">Triangle complex</a></span><a href="https://doi.org/10.5802/alco.482" target="_blank" rel="noopener" title="Geometries with trialities arising from linear spaces (2026)">Delaby, Leemans &amp; Tranchida ↗</a></div></section>
 <section id="perms"><h3>Permutation graph</h3><svg id="tree" role="group" aria-label="The seven-vertex tree" viewBox="0 0 310 158"></svg><p class="lower" id="explainTree">Read <b style="color:var(--red)">p</b>, <b style="color:var(--blue)">q</b> and <b style="color:var(--green)">r</b> at the three leaves. Select an edge to swap both pairs of that colour.</p></section>
 <section id="flag">
 <div class="row"><h3 aria-live="polite"><i class="gem"></i><span id="active"></span></h3><span id="triple"></span></div>
@@ -38,7 +38,7 @@
 <h3>A chamber is an ordered triangle</h3>
 <p>Choose three non-collinear points (p, q, r) in the Fano plane. There are 7 choices for p, 6 for q and 4 for r. These 168 triples give all the chambers.</p>
 <p>The three objects are point–line flags. A is p on the line through p and q. B is q on the line through q and r. C is r on the line through r and p. For instance, 4 | 145 means point 4 on the line containing 1, 4 and 5.</p>
-<p>The atlas reads the flags along p → q → r → p. With this convention A, B and C correspond to types 1, 3 and 2 in the preprint. For example, the lines of A and C meet at p, the point of A.</p>
+<p>The atlas reads the flags along p → q → r → p. With this convention A, B and C correspond to types 0, 2 and 1 in <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=6" target="_blank" rel="noopener">Construction 1 (p. 383)</a>. For example, p lies on the line of C, while r lies off the line of A.</p>
 <h3>From a tree to a group</h3>
 <p>Write each number as a three-bit vector. The third point on the line through x and y is their sum x ⊕ y, computed by binary XOR. For example, 1 ⊕ 4 = 5.</p>
 <p>The leaves start at (1, 2, 4). The three inner points are their pairwise sums and the centre is their total sum. A move swaps the endpoints of both edges of its colour. Move 1 adds r to p, move 2 adds p to q, and move 3 adds q to r. Each changes exactly one flag.</p>
@@ -48,8 +48,8 @@
 <p><b>Close-up.</b> The eight outer triangles show the partners across those sides. Select one to enter its octagon.</p>
 <p><b>Fano plane.</b> Pick three points in order to choose a new chamber. The circle is also a line. Each selected line takes the colour of the flag it carries.</p>
 <h3>Triality and duality</h3>
-<p>Triality sends (p, q, r) to (q, r, p), sending the old flags (A, B, C) to the new positions (C, A, B) respectively. Three applications return to the start.</p>
-<p><b>Duality</b> keeps type A and exchanges types B and C. Each point becomes a line and each line becomes a point. The table reads both ways. For example, point 2 corresponds to line 145 and line 246 corresponds to point 1.</p>
+<p>The canonical triality in <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=7" target="_blank" rel="noopener">Proposition 3.6 (pp. 384–385)</a> sends (p, q, r) to (q, r, p), sending the old flags (A, B, C) to the new positions (C, A, B) respectively. Three applications return to the start.</p>
+<p><b>Duality</b> keeps type A and exchanges types B and C, as in <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=13" target="_blank" rel="noopener">Proposition 3.14 (p. 390)</a>. Each point becomes a line and each line becomes a point. The table reads both ways. For example, point 2 corresponds to line 145 and line 246 corresponds to point 1.</p>
 <table class="polarity"><caption>Point–line correspondence in the Fano plane</caption>
 <thead><tr><th scope="row">Point</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th></tr></thead>
 <tbody><tr><th scope="row">Line</th><td>246</td><td>145</td><td>347</td><td>123</td><td>257</td><td>167</td><td>356</td></tr></tbody></table>
@@ -60,8 +60,9 @@
 <p>The 21 octagons form a cut diagram. After gluing, the surface has 63 vertices, 252 edges and 168 triangles. Its Euler characteristic is −21. It is non-orientable, with 23 crosscaps.</p>
 <p>Press <b>1</b>, <b>2</b> or <b>3</b> to move, <b>T</b> for triality, <b>D</b> for duality and <b>R</b> to reset. Use the left and right arrow keys to browse octagons.</p>
 <h3>Source</h3>
-<p>Remi Delaby, Dimitri Leemans and Philippe Tranchida, <a href="https://doi.org/10.5802/alco.482" target="_blank" rel="noopener"><cite>Geometries with trialities arising from linear spaces</cite></a>, Algebraic Combinatorics <b>9</b> (2026), 379–402, Construction 1.</p>
+<p>Rémi Delaby, Dimitri Leemans and Philippe Tranchida, <a href="https://doi.org/10.5802/alco.482" target="_blank" rel="noopener"><cite>Geometries with trialities arising from linear spaces</cite></a>, Algebraic Combinatorics <b>9</b> (2026), no. 2, 379–402.</p>
 <p>Compare the <a href="../affine/index.html">affine plane AG(2, 3)</a>, whose triangle complex has trialities but no dualities.</p>
+<p>Explore the <a href="../complete/index.html">complete graph K<sub>n</sub></a> for a duality that comes from reversing arrows.</p>
 </dialog>
-<script src="../triangle.js?v=3"></script>
+<script src="../triangle.js?v=4"></script>
 </body></html>

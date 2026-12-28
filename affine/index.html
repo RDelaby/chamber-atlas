@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../atlas.css?v=f971f47178" media="screen"></head>
 <body data-plane="affine"><div id="app">
 <header>
-<a href="../index.html" aria-label="Chamber Atlas"><svg aria-hidden="true" width="36" height="38" viewBox="0 0 36 38" fill="none" stroke="#152d48" stroke-width="2.2" stroke-linejoin="round"><path fill="#dcecfb" d="M18 2 33 11V28L18 36 3 28V11Z"/><path fill="#ffce50" d="M3 11 18 2 33 11 18 19Z"/><path d="M3 11 18 19 33 11M18 19V36M3 28 18 19 33 28"/><circle cx="18" cy="19" r="3" fill="white"/></svg><span>Chamber Atlas</span></a>
+<a href="../index.html#triangle-complex" aria-label="Chamber Atlas · Triangle complex"><svg aria-hidden="true" width="36" height="38" viewBox="0 0 36 38" fill="none" stroke="#152d48" stroke-width="2.2" stroke-linejoin="round"><path fill="#dcecfb" d="M18 2 33 11V28L18 36 3 28V11Z"/><path fill="#ffce50" d="M3 11 18 2 33 11 18 19Z"/><path d="M3 11 18 19 33 11M18 19V36M3 28 18 19 33 28"/><circle cx="18" cy="19" r="3" fill="white"/></svg><span>Chamber Atlas</span></a>
 <nav aria-label="View"><button id="all">Chambers</button><button id="local">Close-up</button><button id="plane">Affine plane</button></nav>
 <div class="extras"><button id="guide" title="Guide" aria-label="Guide"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M12 16.4v-5.3m0-3.5v.2" stroke-width="2.4"/></svg><span>Guide</span></button><button id="reset" title="Reset" aria-label="Reset"><svg class="ico" viewBox="0 0 24 24"><path d="M3.6 10a8.6 8.6 0 1 1 1.3 7.6M3.4 4.6V10H9"/></svg><span>Reset</span></button></div>
 </header>
@@ -19,7 +19,7 @@
 <aside>
 <section id="summary"><div class="row"><h1>AG(2, 3)</h1><span id="group">AGL(2, 3)</span></div>
 <div class="stats"><span><b>108</b> objects</span><em></em><span><b>648</b> incidences</span><em></em><span><b>432</b> chambers</span></div>
-<div class="refline"><span>Triangle complex</span><a href="https://doi.org/10.5802/alco.482" target="_blank" rel="noopener" title="Geometries with trialities arising from linear spaces (2026)">Delaby, Leemans &amp; Tranchida ↗</a></div></section>
+<div class="refline"><span><a href="../index.html#triangle-complex">Triangle complex</a></span><a href="https://doi.org/10.5802/alco.482" target="_blank" rel="noopener" title="Geometries with trialities arising from linear spaces (2026)">Delaby, Leemans &amp; Tranchida ↗</a></div></section>
 <section id="perms"><h3>Permutation graph</h3><svg id="tree" role="group" aria-label="Nine vertices with a central triangle and three arms" viewBox="0 0 310 186"></svg><p class="lower" id="explainTree">Read <b style="color:var(--red)">p</b>, <b style="color:var(--blue)">q</b> and <b style="color:var(--green)">r</b> at the three leaves. Select an edge to swap all three pairs of that colour.</p></section>
 <section id="flag">
 <div class="row"><h3 aria-live="polite"><i class="gem"></i><span id="active"></span></h3><span id="triple"></span></div>
@@ -37,16 +37,16 @@
 <p>Triality cycles the three copies of the flags. A duality would exchange two copies and preserve the third.</p>
 <p>In the <a href="../fano/index.html">Fano plane</a>, every point lies on three lines and every line contains three points. A polarity pairs points with lines and preserves incidence. It gives the Duality button its action.</p>
 <p>In <b>AG(2, 3)</b>, each point lies on <b>four lines</b>, but each line contains only <b>three points</b>. A point–line duality would have to match those four lines with four points on a single line.</p>
-<p>This also rules out a duality of the triangle complex. For these planes, the complex admits a duality exactly when its underlying plane does. See <a href="https://arxiv.org/pdf/2504.06025#page=10" target="_blank" rel="noopener">Proposition 3.11 in the preprint</a> by Delaby, Leemans and Tranchida.</p>
+<p>This also rules out a duality of the triangle complex. For these planes, the complex admits a duality exactly when its underlying plane does. See <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=13" target="_blank" rel="noopener">Proposition 3.14 (p. 390)</a> by Delaby, Leemans and Tranchida.</p>
 </dialog>
 <dialog id="help" aria-labelledby="heading"><div class="row"><h2 id="heading">Reading this atlas</h2><button id="close" aria-label="Close guide"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button></div>
 <h3>The triangle complex Δ(AG(2, 3))</h3>
 <p>The affine plane has nine points and twelve lines. Each point lies on four lines, giving 36 point–line flags. In the triangle complex each flag occurs once in each of the three types A, B and C.</p>
-<p>The opening diagram follows the <a href="https://arxiv.org/pdf/2504.06025#page=1" target="_blank" rel="noopener">first page of the preprint</a>. Read the points from left to right, starting at the top. Each curved part continues a diagonal to a third point. Crossings without a dot are not points of the plane.</p>
+<p>The opening diagram follows the <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=2" target="_blank" rel="noopener">illustration on p. 379 of the article</a>. Read the points from left to right, starting at the top. Each curved part continues a diagonal to a third point. Crossings without a dot are not points of the plane.</p>
 <h3>A chamber is an ordered triangle</h3>
 <p>Pick three non-collinear points (p, q, r). There are nine choices for p, eight for q, and six choices off the line pq for r. These 9 × 8 × 6 = 432 triples give all the chambers.</p>
 <p>Start with (8, 3, 1). The red flag A is 8 on line 348, the blue flag B is 3 on 123, and the green flag C is 1 on 168. The colour of each point tells you which of the three lines to follow from it.</p>
-<p>The atlas reads the flags along p → q → r → p. With this convention A, B and C correspond to types 1, 3 and 2 in the preprint. For example, the lines of A and C meet at p, the point of A.</p>
+<p>The atlas reads the flags along p → q → r → p. With this convention A, B and C correspond to types 0, 2 and 1 in <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=6" target="_blank" rel="noopener">Construction 1 (p. 383)</a>. For example, p lies on the line of C, while r lies off the line of A.</p>
 <h3>How the moves work</h3>
 <p>Move 1 keeps B and C fixed. The new p must still lie on line 168 and differ from r = 1 and the old p = 8. This leaves 6. The new red flag is 6 on 369. Moves 2 and 3 use the same rule with the letters cycled.</p>
 <p>The three leaves of the permutation graph carry p, q and r. A move swaps all three pairs on edges of its colour. The inner three vertices form a cycle. Every ordered triangle is an affine frame, so exactly one element of AGL(2, 3) takes the initial frame to it.</p>
@@ -56,12 +56,13 @@
 <p><b>Chambers.</b> Each dodecagon collects the twelve chambers with one C flag. Moves 1 and 2 alternate around its centre. Press <b>Link pair</b> to see which outer sides move 3 identifies. Use <b>Zoom in</b> to read the numbers.</p>
 <p><b>Close-up.</b> Each outer triangle is the move 3 neighbour of the triangle just inside it. Select an outer triangle to enter its dodecagon.</p>
 <h3>Triality and topology</h3>
-<p>Triality sends (p, q, r) to (q, r, p). The old A flag becomes C, B becomes A, and C becomes B. Three applications return you to the start. Choose <b>No duality</b> in the panel to see why no symmetry can exchange just two types.</p>
-<p>The 36 dodecagons form a cut diagram. Gluing the paired sides gives a surface with 108 vertices, 648 edges and 432 triangles. Each move reverses the sign of the determinant of (q − p, r − p) over the field of three elements, giving two consistent chamber orientations. The surface is orientable. Since 108 − 648 + 432 = −108 = 2 − 2g, its genus is <b>55</b>.</p>
+<p>The canonical triality in <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=7" target="_blank" rel="noopener">Proposition 3.6 (pp. 384–385)</a> sends (p, q, r) to (q, r, p). The old A flag becomes C, B becomes A, and C becomes B. Three applications return you to the start. Choose <b>No duality</b> in the panel to see why no symmetry can exchange just two types.</p>
+<p>The 36 dodecagons form a cut diagram. Gluing the paired sides gives a surface with 108 vertices, 648 edges and 432 triangles. Each move reverses the sign of the determinant of (q − p, r − p) over the field of three elements, giving two consistent chamber orientations. The surface is orientable. Since 108 − 648 + 432 = −108 = 2 − 2g, its genus is <b>55</b>, as described on <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=4" target="_blank" rel="noopener">p. 381</a>.</p>
 <p>Use keys <b>1</b>, <b>2</b> and <b>3</b> for the moves, <b>T</b> for triality and <b>R</b> to reset. The left and right arrows browse dodecagons.</p>
 <h3>Source</h3>
-<p>Remi Delaby, Dimitri Leemans and Philippe Tranchida, <a href="https://doi.org/10.5802/alco.482" target="_blank" rel="noopener"><cite>Geometries with trialities arising from linear spaces</cite></a>, Algebraic Combinatorics <b>9</b> (2026), 379–402, Construction 1.</p>
+<p>Rémi Delaby, Dimitri Leemans and Philippe Tranchida, <a href="https://doi.org/10.5802/alco.482" target="_blank" rel="noopener"><cite>Geometries with trialities arising from linear spaces</cite></a>, Algebraic Combinatorics <b>9</b> (2026), no. 2, 379–402.</p>
 <p>Compare the <a href="../fano/index.html">Fano plane PG(2, 2)</a>, where each point lies on three lines.</p>
+<p>Explore the <a href="../complete/index.html">complete graph K<sub>n</sub></a> for a duality that comes from reversing arrows.</p>
 </dialog>
-<script src="../triangle.js?v=3"></script>
+<script src="../triangle.js?v=4"></script>
 </body></html>

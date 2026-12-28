@@ -164,8 +164,8 @@ function drawLocal(){
  h+=lab+'<rect x="-45" y="-17" width="90" height="34" rx="16" stroke="white" stroke-width="2" fill="'+col[2]+'"/>'+text(0,0,c.label,18,'white');
  return h
 }
-// The affine diagram follows the title page of Delaby, Leemans &
-// Tranchida (arXiv:2504.06025). Each of the four curves continues
+// The affine diagram follows the illustration in Delaby, Leemans &
+// Tranchida (2026), p. 379, doi:10.5802/alco.482. Each curve continues
 // through the next grid point as a straight diagonal.
 const affinePaths={
  '123':'M0 0H300','456':'M0 150H300','789':'M0 300H300',
