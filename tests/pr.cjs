@@ -1,10 +1,23 @@
 /* Run with node tests/pr.cjs. No packages or network access required. */
 const assert=require('node:assert/strict');
 require('../studio/math.js');
-for(const f of ['cor','groups','geometry'])require('../pr/'+f+'.js');
+for(const f of ['cor','groups','geometry','report'])require('../pr/'+f+'.js');
 const {analyse,correlations,lifts,actionOf,validate,counterword}=PRMath;
 const path=w=>analyse(w.length+1,Array.from(w,(v,i)=>[i,i+1,+v-1]));
 function check(d,expected){
+ // Read back the three permutations in the GAP list. A comma between
+ // adjacent cycles would split a single involution into two generators.
+ const input=PRReport.gapInput(d.gs).split('\n')[0];
+ const items=input.match(/^r := \[(.*)\];;$/)[1].split(', ');
+ assert.equal(items.length,3);
+ assert.deepEqual(items.map(item=>{
+  assert.match(item,/^(?:\(\d+,\d+\))+$/);
+  const p=TreeMath.identity(d.n);
+  for(const [,a,b] of item.matchAll(/\((\d+),(\d+)\)/g)){
+   p[a-1]=b-1;p[b-1]=a-1;
+  }
+  return p;
+ }),d.gs);
  const c=correlations(d);
  assert.ok(c.exact);
  const group=PRGroups.describe(d.gs,BigInt(d.order),d.action);

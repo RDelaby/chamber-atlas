@@ -303,6 +303,11 @@ function edit(){
  }
 }
 function fromURL(){
+ if(location.hash.startsWith('#example=')){
+  const id=location.hash.slice(9);
+  if(!Object.hasOwn(examples,id))throw Error();
+  return copy(examples[id])
+ }
  if(!location.hash.startsWith('#pr='))return null;
  const h=location.hash.slice(4);
  if(h.length>1300)throw Error();

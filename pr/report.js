@@ -18,21 +18,24 @@ const svg=(vb,title,children)=>'<svg viewBox="'+vb+'" role="group" aria-label="'
 const button=(id,label)=>'<button class="link" data-info="'+id+'">'+label+'</button>';
 const row=(label,value)=>'<div class="detail"><span>'+label+'</span><b>'+value+'</b></div>';
 const table=(cols,rows)=>'<table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-function cycles(p){
+function cycles(p,gap=false){
  const seen=new Set(),out=[];
  for(let i=0;i<p.length;i++)if(!seen.has(i)){
   const t=[];
   for(let j=i;!seen.has(j);j=p[j]){seen.add(j);t.push(j+1)}
-  if(t.length>1)out.push('('+t.join(' ')+')')
+  if(t.length>1)out.push('('+t.join(gap?',':' ')+')')
  }
- return out.join(' ')||'id'
+ return out.join(gap?'':' ')||(gap?'()':'id')
+}
+function gapInput(gs){
+ return 'r := ['+gs.map(g=>cycles(g,true)).join(', ')+'];;\nG := Group(r);;\nSize(G);\nStructureDescription(G);\nH := List([1..3], i -> Group(r{Difference([1..3], [i])}));;\nList(H, Size);'
 }
 function surface(t){
  if(!t)return '';
  if(!t.orientable)return 'Non-orientable · '+fmt(t.genus)+(t.genus===1?' crosscap':' crosscaps');
  return t.genus===0?'Sphere':t.genus===1?'Torus':'Orientable · genus '+fmt(t.genus)
 }
-function diagram(d){
+function diagram(d,c){
  const visible=d.res.filter(r=>!(r.g===2&&r.di===2&&r.dj===2));
  const triangle=visible.length===3;
  let pos=[[86,84],[270,84],[454,84]],h='';
@@ -56,9 +59,9 @@ function diagram(d){
     '<title>Residue at type '+(i+1)+'</title>'+dot(pos[i],25,col[i],'white',3)+text(x,y,i+1,22,'white')+
     text(x,y+43,'s = '+(d.panels[i]-1),16,ink,600)+text(x,y+65,'n = '+fmt(d.objects[i]),17,ink)+'</g>'
  }
- return '<div class="row cap"><h3>'+(d.ft&&d.firm&&d.rc?'Buekenhout diagram':'Residue parameters')+'</h3>'+button('labels','Read the labels')+'</div>'+
+ return '<div class="row cap"><h3>'+((d.ft||c?.autFT)&&d.firm&&d.rc?'Buekenhout diagram':'Residue parameters')+'</h3>'+button('labels','Read the labels')+'</div>'+
  '<div class="picture">'+svg('0 0 540 '+(triangle?253:198),'Diagram of the three types',h)+'</div>'+
- '<p class="small">'+(!d.firm?'Some panels have a single completion. ':!d.ft?'The action of G fails flag-transitivity. The labels use actual coset residues. ':'')+
+   '<p class="small">'+(!d.firm?'Some panels have a single completion. ':!d.ft?c?.autFT?'Autᵢ is flag-transitive. G has '+d.orbits+' chamber orbits. ':'The action of G fails flag-transitivity. The labels use actual coset residues. ':'')+
  'Choose a node to open its residue. <b>s</b> is the panel size minus one. <b>n</b> counts objects of that type.'+
  (visible.length<3?' Digon edges are omitted.':'')+'</p>'
 }
@@ -160,7 +163,7 @@ function create({modal,showBlocks,play,read}){
  function render(){
   if(!d)return;
   for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
-  $('panel').innerHTML=tab==='diagram'?diagram(d):tab==='group'?group(d):tab==='residue'?residue(d,centre):
+  $('panel').innerHTML=tab==='diagram'?diagram(d,c):tab==='group'?group(d):tab==='residue'?residue(d,centre):
    problem&&!c?'<p class="warning">'+problem+'</p>':symmetry(d,c)
  }
  const formula=t=>'<p class="resultLine">'+t+'</p>';
@@ -195,9 +198,9 @@ function create({modal,showBlocks,play,read}){
   }else if(k==='labels'){
    modal('Reading the diagram','<p>At type i the number <b>n</b> is the index of Hᵢ. The order <b>s</b> is the number of chambers on a panel missing i, minus one.</p><p>For each pair read the edge from left to right as <b>dᵢⱼ · gᵢⱼ · dⱼᵢ</b>. The two diameters are the maximum distances from an object on each side of the rank-two residue. The gonality is half its girth. A dash means there is no cycle.</p>'+
     table(['Types i, j','dᵢⱼ','gᵢⱼ','dⱼᵢ','ord(ρᵢρⱼ)'],d.res.map((r,i)=>[glue([r.j,r.k]),r.di??'∞',r.g??'–',r.dj??'∞',d.pairs[i]]))+
-    '<p>Equal labels are printed once. A triple of twos is a generalised digon, so the edge is omitted. When G fails flag-transitivity or the geometry fails firmness we display the same local parameters under a separate heading. The generator product orders need not give the true gonality.</p>')
+    '<p>Equal labels are printed once. A triple of twos is a generalised digon, so the edge is omitted. We label this a Buekenhout diagram for firm, residually connected geometries with verified flag-transitivity under G or Autᵢ. The generator product orders need not give the true gonality.</p>')
   }else if(k==='gap'){
-   const code='r := ['+d.gs.map(g=>cycles(g).replaceAll(' ',',').replace('id','()')).join(', ')+'];;\nG := Group(r);;\nSize(G);\nStructureDescription(G);\nH := List([1..3], i -> Group(r{Difference([1..3], [i])}));;\nList(H, Size);';
+   const code=gapInput(d.gs);
    modal('GAP input','<p>These are the involutions on the original positions. GAP omits isolated fixed points in the cycle notation.</p><textarea readonly id="gap" rows="8" aria-label="GAP commands"></textarea><p>StructureDescription may take time for large groups.</p>');
    $('gap').value=code;$('gap').select()
   }else if(k==='cor'){
@@ -240,5 +243,5 @@ function create({modal,showBlocks,play,read}){
  $('panel').onkeydown=e=>{if(e.target.tagName==='g'&&['Enter',' '].includes(e.key)){e.preventDefault();handle(e)}};
  return {clear,wait,fail,display,finish,lower:induced=>{partial=induced}}
 }
-root.PRReport={create};
+root.PRReport={create,gapInput};
 })(globalThis);
