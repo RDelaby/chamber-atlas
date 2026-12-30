@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PR graph studio · Chamber Atlas</title>
+<meta name="theme-color" content="#eaf2ff">
+<meta name="description" content="Draw a rank-three permutation representation graph or enter involutions. Check the intersection property, flag-transitivity, primitivity, residues and correlations.">
+<link rel="stylesheet" href="../studio/style.css?v=96f2e21ff6">
+<link rel="stylesheet" href="../atlas.css?v=f971f47178" media="screen">
+<link rel="stylesheet" href="./pr.css?v=1">
+<script defer src="../studio/math.js?v=29435d53df"></script>
+<script defer src="./geometry.js?v=1"></script>
+<script defer src="./groups.js?v=1"></script>
+<script defer src="./cor.js?v=1"></script>
+<script defer src="./report.js?v=1"></script>
+<script defer src="./studio.js?v=1"></script>
+</head><body>
+<header><div class="wrap bar">
+<a class="brand" href="../index.html" aria-label="Chamber Atlas home"><svg width="35" height="37" viewBox="0 0 36 38" fill="none" stroke="#152d48" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path fill="#dcecfb" d="M18 2 33 11V28L18 36 3 28V11Z"/><path fill="#ffce50" d="M3 11 18 2 33 11 18 19Z"/><path d="M3 11 18 19 33 11M18 19V36M3 28 18 19 33 28"/><circle cx="18" cy="19" r="3" fill="white"/></svg><span>Chamber Atlas</span></a>
+<span class="slash">/</span><h1>PR graph studio</h1>
+<div class="end"><a class="link trees" href="../studio/index.html">Tree studio</a><button id="guideBtn" class="link">Guide</button>
+<button id="share" class="dark"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7-7l-2-2"/></svg>Copy link</button></div>
+</div></header>
+<main class="wrap">
+<section class="card editor">
+<div class="row heading"><h2>Draw a PR graph</h2><button id="new" class="border"><b>＋</b> New graph</button></div>
+<div class="row load"><select id="example" aria-label="Load an example">
+<option value="" disabled>Custom graph</option>
+<optgroup label="Regular hypertopes">
+<option value="affine" selected>Affine plane AG(2, 3)</option><option value="fano">Fano plane</option><option value="star">Four-vertex star</option><option value="path">Tetrahedron</option><option value="double">Double star</option><option value="hex">Six-cycle</option><option value="cube">Cube graph</option><option value="mathieu">Mathieu group M₁₂</option>
+</optgroup>
+<optgroup label="Test cases">
+<option value="ip">Intersection fails · path 1231</option><option value="ft">Flag-transitivity fails · A₅</option><option value="missing">18 to 27 chambers</option>
+<option value="kernel">Nontrivial kernel · GL(2, 3)</option><option value="parallel">Parallel edges</option><option value="orbits">Three vertex orbits</option><option value="big">Twelve vertices</option></optgroup>
+</select>
+<span id="vertices"></span>
+<button id="undo" class="square" title="Undo edit" aria-label="Undo edit"><svg viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h11a6 6 0 0 1 0 12h-2"/></svg></button>
+<button id="redo" class="square" title="Redo edit" aria-label="Redo edit"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6M21 10H10a6 6 0 0 0 0 12h2"/></svg></button></div>
+<div class="row tools" aria-label="Drawing tools">
+<button data-tool="auto" aria-pressed="true" title="Choose a free colour automatically">Auto</button>
+<button data-tool="0" aria-pressed="false" class="a" aria-label="Draw red, colour 1"><i></i>1</button>
+<button data-tool="1" aria-pressed="false" class="b" aria-label="Draw blue, colour 2"><i></i>2</button>
+<button data-tool="2" aria-pressed="false" class="c" aria-label="Draw green, colour 3"><i></i>3</button>
+<span class="rule"></span><button data-tool="drag" aria-pressed="false" aria-label="Reposition vertices" title="Reposition vertices"><svg viewBox="0 0 24 24"><path d="M3 12h18M12 3v18M6 9l-3 3 3 3m12-6 3 3-3 3M9 6l3-3 3 3m-6 12 3 3-3 3"/></svg><span>Move</span></button>
+<button data-tool="erase" aria-pressed="false" aria-label="Erase a vertex or edge" title="Erase a vertex or edge"><svg viewBox="0 0 24 24"><path d="m3 13 10-10 8 8-9 10H9l-6-6Z M8 8l8 8m-4 5h10"/></svg><span>Erase</span></button></div>
+<div class="board"><svg role="group" id="tree" viewBox="0 0 540 330" aria-label="Editable permutation graph. Tap two vertices to join them or tap empty space to add a vertex."><g id="edges"></g><g id="ghost"></g><g id="nodes"></g><g id="tokens"></g></svg></div>
+<div class="notice" role="status" id="note"></div>
+<div class="gen">
+<div class="row"><h3>Generators</h3><button id="edit" class="link">Enter permutations</button></div>
+<div id="cycles"></div></div>
+<div id="walk">
+<div class="row"><span id="word">Starting labels</span><button id="reset" class="link">Reset labels</button></div>
+<div class="moves"><button class="a" id="move0"><b>1</b> Move 1</button><button class="b" id="move1"><b>2</b> Move 2</button><button class="c" id="move2"><b>3</b> Move 3</button></div>
+</div>
+</section>
+<section class="card result" id="analysis" aria-label="Coset geometry">
+<div id="waiting"><div class="sample"><svg viewBox="0 0 130 106"><path d="M65 15L15 91" stroke="#d23c34"/><path d="M65 15L115 91" stroke="#1b64cc"/><path d="M15 91H115" stroke="#008464"/><g fill="white" stroke="#152d48"><circle cx="65" cy="15" r="10"/><circle cx="15" cy="91" r="10"/><circle cx="115" cy="91" r="10"/></g></svg></div>
+<h2 id="waitTitle">Checking the graph…</h2><p id="missing"></p><button class="border" id="retry" hidden>Try again</button></div>
+<div id="output" hidden>
+<div class="row heading"><div><div id="surfaceKind">Rank 3 · Coset geometry</div><h2 id="verdict" aria-live="polite"></h2></div><div class="end"><button class="border" id="export" title="Download the graph and results as JSON">Export ↓</button></div></div>
+<div class="stats" id="stats"></div>
+<div id="checks"></div>
+<div id="diagNote"></div>
+<div class="row groups"><button id="gName" data-page="group"></button><button id="corName" data-page="symmetry"></button></div>
+<nav class="seg" aria-label="Research tools"><button data-tab="diagram" aria-pressed="true">Diagram</button><button data-tab="residue" aria-pressed="false">Residues</button><button data-tab="group" aria-pressed="false">Group</button><button data-tab="symmetry" aria-pressed="false">Correlations</button></nav>
+<div id="panel"></div>
+</div>
+</section>
+</main>
+<dialog id="modal" aria-labelledby="modalName"><div class="row heading"><h2 id="modalName"></h2><button class="square" id="close" aria-label="Close">×</button></div><div id="content"></div></dialog>
+<template id="guide">
+<h3>Build a graph of three involutions</h3>
+<p>Choose <b>New graph</b>. Click twice to join two vertices, or drag from a vertex to grow an edge. A click on empty space adds an isolated vertex. You can close a cycle and join the same pair with different colours. Crossings without dots have no effect.</p>
+<p>Each colour is a matching. Missing edges of a colour mean fixed points. <b>Auto</b> chooses an available colour. Click an edge to recolour it, <b>Move</b> to reposition vertices or <b>Erase</b> to remove an edge or a vertex with all its edges. Vertex numbers close up after deletion. Ctrl/Cmd+Z undoes an edit.</p>
+<p><b>Enter permutations</b> accepts disjoint transpositions, for example (1 2)(4 6). Use the degree field to include fixed points. Press <b>1</b>, <b>2</b> or <b>3</b> to swap labels. <b>R</b> restores them. Editing an edge resets the walk.</p>
+<h3>From generators to incidence</h3>
+<p>The three permutations generate G. For type i let Hᵢ be generated by the other two. Objects of type i are left cosets xHᵢ. Two objects of different types are incident when they intersect. A chamber is a triple of pairwise incident objects. Even a disconnected input represents a single group acting on several vertex orbits.</p>
+<p>The studio evaluates all standard subgroup intersections. It counts every edge in each rank-two residue, including those outside the base chamber orbit. Select a test to inspect its evidence. Flag-transitivity is tested for the generated G. Primitivity refers to the original vertices.</p>
+<p>A hypertope is thin and residually connected. For these rank-three cosets, a thin geometry is regular under the faithful quotient of G. The intersection property together with flag-transitivity guarantees this with trivial kernel. Repeated or redundant generators are allowed for diagnosis, so some outcomes can have a panel in just one chamber.</p>
+<h3>Diagrams and correlations</h3>
+<p>Select a type in the diagram to examine its residue. A correlation preserves incidence while permuting types globally. Autᵢ denotes the type-preserving group. For a regular hypertope each permutation of the three types is checked on the faithful group by testing all generator relations simultaneously. Extra symmetries can occur even if the drawn graph lacks them.</p>
+<p>For other geometries a separate search on the incidence graph computes the full group within the displayed bounds. An incomplete search gives a certified subgroup and never a negative answer about a possible extra symmetry.</p>
+<h3>Computation and limits</h3>
+<p>Up to 12 vertices and 18 edges. Stabiliser chains give exact group orders. A familiar name is shown only when the program can certify it. The generator permutations always specify the group. Larger systems need no enumeration of the chambers.</p>
+<p id="bounds"></p>
+<p>Calculations stay in your browser. <b>Copy link</b> stores only the drawing in the link. <b>Export</b> saves a JSON report. Coordinates and all internal indices in the file use zero-based arrays. The studio displays vertex and type numbers from 1.</p>
+<p><a href="../studio/index.html">Open the tree studio</a> · <a href="https://docs.magma-maths.org/Geometry/IncidenceGeometry/diagram.html" target="_blank" rel="noopener">Buekenhout diagram conventions ↗</a></p>
+</template>
+</body></html>

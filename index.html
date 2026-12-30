@@ -135,8 +135,16 @@ figcaption a{font-weight:650;color:var(--ink);text-decoration:underline;text-und
   .systems-long{display:none}.systems-short{display:inline}
  }
  @media(max-width:358px){nav a[href*="diagrams"]{display:none}}
+ .builders{display:inline-flex;gap:8px;align-items:center}
+ @media(min-width:931px){nav{gap:clamp(16px,2vw,29px)}}
+ @media(min-width:931px) and (max-width:1220px){.short,.builders svg{display:none}nav{gap:14px;font-size:14px}.studio{font-size:14px;padding:10px 11px}}
+ @media(max-width:930px){.builders{position:absolute;top:14px;right:0}.builders .studio{position:static}}
+ @media(max-width:590px){.builders .studio{font-size:13px;padding:9px}.builders svg,.builders .own{display:none}.builders{gap:5px}}
+ @media(max-width:410px){.brand svg{display:none}.brand{font-size:17px}.builders .studio{font-size:12px;padding:9px 7px}}
+ @media(max-width:338px){.brand{font-size:15px}.builders .studio{padding:8px 5px}}
  </style>
 <link rel="stylesheet" href="./atlas.css?v=f971f47178" media="screen">
+<style>header .studio.pr{background:#e5edfc;color:#243968;box-shadow:inset 0 0 0 1px #b7c9e6}header .studio.pr:hover,header .studio.pr:focus-visible{background:#ceddf8;color:#182858}</style>
 </head>
 <body>
 <header>
@@ -151,7 +159,8 @@ figcaption a{font-weight:650;color:var(--ink);text-decoration:underline;text-und
    <a href="#triangle-complex">Triangle complex</a>
    <a href="#construction">Maps<span class="short"> &amp; hypermaps</span></a>
    <a href="./diagrams/index.html">2D diagrams</a>
-   <a class="studio" href="./studio/index.html"><svg width="20" height="19" viewBox="0 0 20 19" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M3 16 10 10 17 16M10 10V3"/><g stroke="none"><circle fill="#ff8d85" cx="3" cy="16" r="2.7"/><circle fill="#80bbff" cx="10" cy="3" r="2.7"/><circle fill="#72e0ba" cx="17" cy="16" r="2.7"/><circle fill="#ffce50" cx="10" cy="10" r="2.6"/></g></svg>Draw your own tree</a>
+   <span class="builders"><a class="studio" href="./studio/index.html"><svg width="20" height="19" viewBox="0 0 20 19" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M3 16 10 10 17 16M10 10V3"/><g stroke="none"><circle fill="#ff8d85" cx="3" cy="16" r="2.7"/><circle fill="#80bbff" cx="10" cy="3" r="2.7"/><circle fill="#72e0ba" cx="17" cy="16" r="2.7"/><circle fill="#ffce50" cx="10" cy="10" r="2.6"/></g></svg><span>Draw<span class="own"> your own</span> tree</span></a>
+   <a class="studio pr" href="./pr/index.html" title="Permutation representation graph studio"><svg width="20" height="19" viewBox="0 0 24 22" fill="none" stroke="#304585" stroke-width="1.8" aria-hidden="true"><path d="M3 17 12 4 21 17Z"/><circle cx="3" cy="17" r="2.8" fill="#ca352e" stroke="white"/><circle cx="12" cy="4" r="2.8" fill="#195fbd" stroke="white"/><circle cx="21" cy="17" r="2.8" fill="#00835f" stroke="white"/></svg>PR studio</a></span>
   </nav>
  </div>
 </header>
