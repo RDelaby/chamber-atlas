@@ -149,3 +149,17 @@ dialog p a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
  .perm{padding:4px}
  .perm b,.perm span{font-size:12px}
 }
+
+/* Keep file controls next to the generator input, including on narrow cards. */
+.gen{container-type:inline-size}
+.fileActions{flex-wrap:wrap;gap:4px}
+.fileActions h3{margin-right:auto}
+.fileActions button{padding-inline:6px}
+#edit{color:#1e4d95}
+@container(max-width:455px){
+ .gen .fileActions h3{display:none}
+ .fileActions button{padding-inline:3px;font-size:13px}
+}
+@container(max-width:330px){
+ .fileActions button{padding-inline:0;font-size:12px}
+}

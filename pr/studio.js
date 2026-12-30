@@ -14,7 +14,7 @@ const examples={
  hex:{p:[[173,55],[367,55],[456,165],[367,275],[173,275],[84,165]],e:Array.from({length:6},(_,i)=>[i,(i+1)%6,i%3])},
  cube:{p:[[73,38],[467,38],[73,292],[467,292],[173,107],[367,107],[173,223],[367,223]],e:T.flatMap(i=>identity(8).filter(a=>!(a&(1<<i))).map(a=>[a,a+(1<<i),i]))},
  ft:{p:[[73,165],[270,40],[270,165],[270,290],[467,165]],e:[[0,1,0],[3,4,0],[0,3,1],[2,4,1],[0,2,2],[1,4,2]]},
- missing:{p:[[270,32],[130,95],[47,200],[410,95],[188,257],[240,140],[493,200],[300,182],[352,257]],e:[[1,2,0],[3,6,0],[4,8,0],[5,7,0],[0,1,1],[3,7,1],[4,6,1],[5,8,1],[0,3,2],[1,5,2],[2,4,2],[7,8,2]]},
+ missing:{p:[[109,137],[270,30],[431,137],[42,287],[498,287],[270,134],[270,302],[194,227],[346,227]],e:[[1,2,0],[3,6,0],[4,8,0],[5,7,0],[0,1,1],[3,7,1],[4,6,1],[5,8,1],[0,3,2],[1,5,2],[2,4,2],[7,8,2]]},
  kernel:{p:[[92,101],[193,44],[92,229],[448,229],[448,101],[347,44],[193,286],[347,286]],e:[[0,2,0],[1,5,0],[4,6,0],[0,1,1],[3,4,1],[6,7,1],[2,6,2],[3,7,2],[4,5,2]]},
  parallel:{p:[[68,165],[198,165],[342,165],[472,165]],e:[[0,1,0],[0,1,1],[1,2,2],[2,3,0],[2,3,1]]},
  orbits:{p:[[101,55],[101,275],[270,55],[270,275],[439,55],[439,275]],e:[[0,1,0],[2,3,1],[4,5,2]]},
@@ -312,6 +312,9 @@ function fromURL(){
  const h=location.hash.slice(4);
  if(h.length>1300)throw Error();
  const [p,e]=JSON.parse(atob(h));
+ return checked(p,e)
+}
+function checked(p,e){
  if(!Array.isArray(p)||p.length>MAX)throw Error();
  validate(p.length,e);
  for(let i=0;i<p.length;i++){
@@ -321,8 +324,30 @@ function fromURL(){
  }
  return {p,e}
 }
+$('savefile').onclick=()=>{
+ const link=document.createElement('a'),address=URL.createObjectURL(new Blob([JSON.stringify({schema:'Chamber Atlas drawing 1',drawing:doc})],{type:'application/json'}));
+ link.href=address;
+ link.download='drawing-'+doc.p.length+'-vertices.json';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(address),2000)
+};
+$('openfile').onclick=()=>$('loadfile').click();
+$('loadfile').onchange=async e=>{
+ const input=e.target,file=input.files[0];input.value='';
+ if(!file)return;
+ if(file.size>2*1024*1024){note('This file exceeds the 2 MB limit.',true);return}
+ try{
+  const saved=JSON.parse(await file.text());
+  if(!['Chamber Atlas drawing 1','Chamber Atlas PR 1'].includes(saved.schema))throw Error();
+  const next=checked(saved.drawing.p,saved.drawing.e);
+  choose('auto');apply(next);
+  note('Drawing opened. All results are recomputed from its edges.')
+ }catch{note('Choose a valid Chamber Atlas drawing or report. The current drawing is unchanged.',true)}
+};
+
 async function share(){
- const url=location.href.split('#')[0]+'#pr='+btoa(JSON.stringify([doc.p,doc.e]));
+ const base=location.protocol==='file:'?'https://rdelaby.github.io/chamber-atlas/pr/':location.href.split('#')[0];
+ const url=base+'#pr='+btoa(JSON.stringify([doc.p,doc.e]));
  try{history.replaceState(null,'',url)}catch{}
  try{
   await navigator.clipboard.writeText(url);
