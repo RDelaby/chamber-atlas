@@ -54,7 +54,7 @@ The generators are (1 3), (1 4)(3 5) and (1 2)(3 8)(4 7)(5 6). The first two gen
 
 Index the arrangements of each row by a cycle of length eight. A chamber has coordinates (x,y,s), where s records which row is on top. The first two moves follow the two alternating matchings on the current cycle. The third toggles s. Thus the parity of x + y + s changes at every move, giving a consistent orientation of the triangles. The Euler characteristic is 48 − 192 + 128 = −16.
 
-The 3D view uses a surface in the unit 3-sphere, with complex coordinates (cos(t) exp(ia), sin(t) exp(ib)) satisfying cos²(t) sin(4a) = sin²(t) sin(4b). The level t = π/4 carries the shared sides of the octagons. Stereographic projection and a radial rescaling give the displayed model. A change of foreground uses left multiplication on the chamber labels. This preserves the coloured adjacencies because the moves act on the right.
+The 3D view uses a surface in the unit 3-sphere, with complex coordinates (cos(t) exp(ia), sin(t) exp(ib)) satisfying cos²(t) sin(4a) = sin²(t) sin(4b). The level t = π/4 carries the shared sides of the octagons. Stereographic projection and a radial rescaling give the displayed model. The projection stays fixed during a walk. Dashed segments show where an adjacent chamber edge passes behind a handle. Press **F** to rotate the surface towards the selected chamber without changing the chamber labels or zoom.
 
 ## Triangle complex
 

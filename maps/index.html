@@ -251,7 +251,7 @@ dialog .pair{margin:12px 0;gap:14px;align-items:flex-start}dialog .pair p{margin
 </dialog>
 <dialog id="guide" aria-labelledby="guidetitle">
  <div class="row"><h2 id="guidetitle">Reading the construction</h2><button class="iconbtn" aria-label="Close guide" id="x"><svg class="icon"><use href="#close"/></svg></button></div>
- <p>Press <b>Play</b> for both surfaces, or choose any stage to jump to it. Switching surfaces by hand keeps the same moment for comparison.</p>
+ <p>Press <b>Play</b> for both surfaces, or choose any stage to jump to it. Selecting a chamber or dart pauses playback. Switching surfaces by hand keeps the same moment for comparison.</p>
  <div class="pair"><svg class="icon"><use href="#incicon"/></svg><p>The <b>incidence graph</b> divides the surface into 24 triangular chambers. Choose a triangle to inspect its three objects.</p></div>
  <div class="pair"><svg class="icon"><use href="#dualicon"/></svg><p>The <b>chamber graph</b> connects the centres of neighbouring triangles. Moves 1, 2 and 3 change A, B and C respectively. Move 3 keeps the same dart.</p></div>
  <p>Graph layers fade with the animation. Switch either on or off to override it, then use <b>Auto</b> to follow the construction again.</p>
@@ -565,6 +565,14 @@ function label(p,rr,v,solid,opacity,sz){
  }
  ctx.globalAlpha=1;
 }
+function movePoint(edge,t,flat){
+ if(!flat)return edge.dual(t);
+ // On the cut torus a boundary panel has two copies. Travel to the
+ // midpoint on the departing side and continue from its matching copy.
+ let f=edge.fs[t<.5?0:1],i=edge.t;
+ let mid=mix(f.coords[(i+1)%3],f.coords[(i+2)%3],.5);
+ return project(mix(f.q,mid,1-abs(2*t-1)),true)
+}
 function draw(d,fast,now){
  raster(d,camera,fast);targets=[];
  ctx.setTransform(K,0,0,K,0,0);ctx.lineJoin='round';ctx.lineCap='round';
@@ -665,10 +673,14 @@ function draw(d,fast,now){
    ctx.globalAlpha=1;
    if(P.collapse<.7)targets.push({ref,a:p,rr:Math.max(12,rr+5)})
  }
- if(transit&&chOpacity>.01&&!isFlat){
+ if(transit&&chOpacity>.01){
    let t=clamp((now-transit.start)/transit.duration,0,1);
-   let p=screen(transit.edge.dual(transit.reverse?1-t:t));
-   if(p.vis)disk(p,9*sc,'#ffda57',ink,2.7*sc)
+   let p=screen(movePoint(transit.edge,transit.reverse?1-t:t,isFlat));
+   if(!p.vis&&!isFlat){
+     ctx.setLineDash([4*sc,4*sc]);
+     disk(p,12*sc,'white',ink,1.8*sc);ctx.setLineDash([])
+   }
+   disk(p,9*sc,'#ffda57',ink,2.7*sc)
  }
 }
 function hit(x,y,touch){
@@ -744,22 +756,33 @@ function setSpin(b){
  spin=b&&!isFlat;pressed('spin',spin);
  if(spin){defaultCam=false;anim=null;hideHot();request()}
 }
+// A dart belongs to two chambers. Aim at the chosen chamber whenever
+// the chamber graph is shown, even if a midpoint is also highlighted.
+function focusObject(){return P.marks>.5&&!(chLock??(P.prune<.5))?dart.spot:active}
+function viewObject(o){
+ if(!isFlat)return o;
+ return project(o===active?active.q:mix(active.coords[0],active.coords[1],.5),true)
+}
 function aim(o=active,force=false){
- if(isFlat){let pos=project(o===active?active.q:mul(add(active.coords[0],active.coords[1]),.5),true).p;pan=zoom<=1?[0,0]:[-pos[0]*rad,pos[1]*rad];request();return}
- let p=screen(o),inside=p.x>30&&p.y>30&&p.x<fw-30&&p.y<fh-30;
- if(!force&&p.vis&&inside&&p.c>.39&&!anim)return;
- defaultCam=false;let dir=o.p;
- if(d.torus){
+ let target=viewObject(o),p=screen(target),inside=p.x>30&&p.y>30&&p.x<fw-30&&p.y<fh-30;
+ defaultCam=false;anim=null;
+ if(!force&&p.vis&&inside)return;
+ let dir=isFlat?[0,0,1]:o.p;
+ if(d.torus&&!isFlat){
    let v=mod(o.v+pi,tau)-pi;
    let a=cos(v)<0?o.u+pi:o.u;
    let t=cos(v)<0?(v<0?-1:1)*clamp(pi-abs(v),.85,1.30):clamp(v,-1.23,1.23);
    dir=[sin(a)*cos(t),sin(t),cos(a)*cos(t)]
  }
  let [axis,angle]=towards(unit(apply(camera,dir)),[0,0,1]);
- let final=times(rot(axis,angle),camera),pos=apply(final,o.p);
+ let final=times(rot(axis,angle),camera),pos=apply(final,target.p);
  let padX=Math.max(0,fw/2-85),padY=Math.max(0,fh/2-85);
  let toPan=[clamp(pos[0]*rad,-padX,padX)-pos[0]*rad,pos[1]*rad-clamp(pos[1]*rad,-padY,padY)];
- if(zoom>1.3||force&&zoom>1.05)toPan=[-pos[0]*rad,pos[1]*rad];
+ if(isFlat&&!force){
+   // Keep the user's framing. Scroll only as far as the nearest safe margin.
+   let x=p.x-fw/2,y=p.y-fh/2;
+   toPan=[pan[0]+clamp(x,-padX,padX)-x,pan[1]+clamp(y,-padY,padY)-y]
+ }else if(zoom>1.3||force&&zoom>1.05)toPan=[-pos[0]*rad,pos[1]*rad];
  if(softMotion){camera=final;pan=toPan;anim=null}
  else anim={axis,angle,t:performance.now(),ms:clamp(265+angle*140,300,725),start:camera,pan:pan.slice(),toPan};
  request()
@@ -893,12 +916,19 @@ function surface(i,auto=false){
  flatMode(false);buildPanel();request()
 }
 function visit(f,find=true){
+ // A manual selection takes over from the timed tour, which otherwise
+ // changes surfaces and restores the base chamber at its 30-second mark.
+ if(playing)play(false);
+ defaultCam=false;anim=null;
  let old=active,j=old.next.indexOf(f);
  if(j!==-1&&!softMotion){
-   let edge=old.e[j];transit={edge,reverse:edge.fs[1]===old,start:performance.now(),duration:490}
+   let edge=old.e[j],now=performance.now(),duration=490,start=now;
+   // A second press of the same involution retraces the visible path.
+   if(transit?.edge===edge)start-=clamp(transit.start+transit.duration-now,0,duration);
+   transit={edge,reverse:edge.fs[1]===old,start,duration}
  }else transit=null;
  active=f;dart=f.e[2];if(spin)setSpin(false);hideHot();
- if(find)aim(P.marks>.5?dart.spot:active);
+ if(find)aim(focusObject());
  stage=-1;request()
 }
 function chooseDart(e){
@@ -950,10 +980,10 @@ el('ch').onclick=()=>{chLock=!(chLock??P.prune<.5);hideHot();request()};
 el('autoLayer').onclick=()=>{incLock=chLock=null;request()};
 el('labels').onclick=()=>{showLabels=!showLabels;request()};
 el('spin').onclick=()=>setSpin(!spin);
-el('centerView').onclick=()=>{setSpin(false);aim(P.marks>.5?dart.spot:active,true)};
+el('centerView').onclick=()=>{setSpin(false);aim(focusObject(),true)};
 el('reset').onclick=zoomReset;
 el('smaller').onclick=()=>setZoom(zoom/1.2);
-el('larger').onclick=()=>{let p=screen(isFlat?project(active.q,true):P.marks>.5?dart.spot:active);setZoom(zoom*1.2,p.vis?[p.x,p.y]:null)};
+el('larger').onclick=()=>{let p=screen(viewObject(focusObject()));setZoom(zoom*1.2,p.vis?[p.x,p.y]:null)};
 el('help').onclick=()=>{play(false);setSpin(false);hideHot();el('guide').showModal()};
 el('settings').setAttribute('aria-label','Settings');
 el('settings').onclick=()=>{play(false);setSpin(false);hideHot();el('preferences').showModal()};

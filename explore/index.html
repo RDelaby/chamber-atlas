@@ -604,7 +604,12 @@ function draw(d,fast,now){
  if(transit&&ch){
    let t=clamp((now-transit.start)/transit.duration,0,1);
    let p=screen(transit.edge.dual(transit.reverse?1-t:t));
-   if(p.vis)disk(p,9*sc,'#ffda57',ink,2.7*sc)
+   // Keep the moving point visible as the camera turns past a rim.
+   if(!p.vis){
+     ctx.setLineDash([4*sc,4*sc]);
+     disk(p,12*sc,'white',ink,1.8*sc);ctx.setLineDash([])
+   }
+   disk(p,9*sc,'#ffda57',ink,2.7*sc)
  }
 }
 function hit(x,y,touch){
@@ -657,7 +662,8 @@ function setSpin(b){
 }
 function aim(o=active,force=false,view=null){
  let p=screen(o),inside=p.x>30&&p.y>30&&p.x<fw-30&&p.y<fh-30;
- if(!force&&p.vis&&inside&&p.c>.39&&!anim)return;
+ // A quick second move can put us back in view before a turn finishes.
+ if(!force&&p.vis&&inside&&p.c>.12){anim=null;return}
  let dir=view||(d.double?dsAim(o,camera):o.p);
  if(d.torus){
    let v=mod(o.v+pi,tau)-pi;
@@ -761,7 +767,10 @@ function visit(f,find=true){
  let old=active;changed=old.next.indexOf(f);
  if(mark&&!mark.fs.includes(f))mark=null;
  if(changed!==-1&&!softMotion){
-   let edge=old.e[changed];transit={edge,reverse:edge.fs[1]===old,start:performance.now(),duration:490}
+   let edge=old.e[changed],start=performance.now(),duration=490;
+   // A second press of the same colour reverses the bead where it is.
+   if(transit?.edge===edge)start-=duration-clamp(start-transit.start,0,duration);
+   transit={edge,reverse:edge.fs[1]===old,start,duration}
  }else transit=null;
  active=f;if(spin)setSpin(false);hideHot();
  if(find)aim(f);refresh(old)

@@ -98,6 +98,10 @@ dialog .pair{margin:12px 0;gap:14px;align-items:flex-start}dialog .pair p{margin
 @media(max-width:860px){.flat #caption{font-size:12px;bottom:8px}.flat #plot{bottom:39px}#tree{height:97px}#summary #name{font-size:20px}}
 @media(max-width:630px){#summary #name{font-size:17px}#tree{height:84px}nav button{min-width:0;padding:0 10px}.flat #plot{bottom:42px}.stats{gap:6px}.stats span{text-align:center}.stats b{display:block}#current{font-size:13px}}
 @media(max-width:390px){nav button{padding:0 7px;font-size:13px}.extras button{padding-inline:3px}#summary #name{font-size:15px}}
+#reveal{pointer-events:auto;font-size:14px;padding:8px 11px;border:1px solid #dcb967;background:#fff3c9;color:#43300b}
+#reveal:hover{background:#ffe5a0}
+#reveal[hidden],#reveal:not([hidden])+p{display:none}
+@media(max-width:630px){#reveal{position:absolute;bottom:calc(100% + 6px);left:12px;padding:5px 8px;gap:4px;font-size:12px}#reveal svg{height:16px;width:16px}}
 </style>
 <link rel="stylesheet" href="../atlas.css?v=f971f47178" media="screen"></head>
 <body>
@@ -128,7 +132,7 @@ dialog .pair{margin:12px 0;gap:14px;align-items:flex-start}dialog .pair p{margin
 </div>
 <div id="plot"><div id="shade"></div><canvas id="canvas" tabindex="0" aria-label="Rotate the surface by dragging or using the arrow keys. Select an object, an edge or a chamber. Use 1, 2 and 3 to move."></canvas><svg id="atlasSVG" role="group" aria-label="Select numbered chambers in the octagons."></svg></div>
 <div id="hint" hidden></div>
-<footer><p><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#drag"/></svg>Drag to rotate · Scroll to zoom</p>
+<footer><button id="reveal" hidden title="Turn the surface to see the current chamber (F)"><svg class="icon" aria-hidden="true"><use href="#center"/></svg>Reveal chamber</button><p><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#drag"/></svg>Drag to rotate · Scroll to zoom</p>
 <div class="tools" aria-label="Camera">
 <button id="spin" aria-pressed="false" aria-label="Spin" title="Spin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 20 12 9 19Z" fill="currentColor"/></svg></button>
 <span class="sep"></span>
@@ -161,7 +165,8 @@ dialog .pair{margin:12px 0;gap:14px;align-items:flex-start}dialog .pair p{margin
 <h3>Why genus nine?</h3>
 <p>Number each row’s arrangements from 0 to 7 in cyclic order. Each move flips the parity of the sum of those two numbers and the row-swap bit. This two-colouring lets us orient adjacent triangles consistently. The 48 vertices, 192 edges and 128 triangles give Euler characteristic −16. Solving 2 − 2g = −16 gives g = 9.</p>
 <h3>Reading the projection</h3>
-<p>The surface is projected from the 3-sphere. Some handles sit behind others. Drag to rotate, scroll or pinch to zoom, and hold Shift while dragging to pan. <b>F</b> brings the current chamber to the foreground by changing the projection. This also happens when a move takes you out of view. The chamber numbers and all incidences stay fixed.</p>
+<p>Each chamber stays on the same part of the surface as you walk. A dashed line traces the part of a move hidden by a handle. The gold dot with a dashed rim marks a hidden chamber. Press <b>F</b> or choose <b>Reveal chamber</b> to turn the surface towards it.</p>
+<p>The surface is projected from the 3-sphere. Drag to rotate, scroll or pinch to zoom, and hold Shift while dragging to pan. At high zoom the view slides just enough to keep your destination on screen.</p>
 <p>Use keys <b>1–3</b> for moves, <b>V</b> to change views, <b>Esc</b> to clear a selection, and <b>R</b> to return to chamber 1.</p>
 <button id="dismiss">Return to the model</button></dialog>
 <script>
@@ -259,7 +264,7 @@ function makeNine(){
    e.cPts=Array.from({length:21},(_,i)=>e.dual(i/20))
  }
  let base=faces[0],cam=times(rot([0,0,1],-1.42),rot([1,0,0],.30));
- return {perm:faces.map(f=>f.id),double:false,torus:false,sw,tag,faces,nodes,edges,lookup,base,cam}
+ return {double:false,torus:false,sw,tag,faces,nodes,edges,lookup,base,cam}
 }
 const models=[makeNine()];
 
@@ -269,13 +274,14 @@ models[0].fast=buildMesh(models[0],9);
 // Orthographic software renderer. Depth is shared by the surface, graph clipping
 // and hit testing, including the inside of the handles.
 let zbuf,owners,img,W=0,H=0,K=1,ox=0,oy=0,rad=1,cx=0,cy=0,fw=0,fh=0,targets=[];
+const surfaceRadius=(w,h)=>Math.min(w*.444,h*.441)*zoom;
 function resize(w,h,k){
  let a=Math.round(w*k),b=Math.round(h*k);
  if(a!==W||b!==H){
   canvas.width=W=a;canvas.height=H=b;
   img=ctx.createImageData(W,H);owners=new Int16Array(W*H);zbuf=new Float32Array(W*H);
  }
- fw=w;fh=h;K=W/w;ox=w/2+pan[0];oy=h/2+pan[1];rad=(d.double?Math.min(w*.466,h*.454/(.45+.55*abs(camera[1][0]))):Math.min(w*.444,h*.441))*zoom;
+ fw=w;fh=h;K=W/w;ox=w/2+pan[0];oy=h/2+pan[1];rad=surfaceRadius(w,h);
  cx=ox*K;cy=oy*K
 }
 function raster(d,M,fast){
@@ -306,7 +312,7 @@ function raster(d,M,fast){
    return 0
  });
  for(let q=0;q<idx.length;q+=4){
-   let A=idx[q]*5,B=idx[q+1]*5,C=idx[q+2]*5,id=d.perm[idx[q+3]];
+   let A=idx[q]*5,B=idx[q+1]*5,C=idx[q+2]*5,id=idx[q+3];
    let ax=buf[A],ay=buf[A+1],bx=buf[B],by=buf[B+1],cx1=buf[C],cy1=buf[C+1];
    let x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx1)-.5)),x1=Math.min(W-1,Math.floor(Math.max(ax,bx,cx1)-.5)),
      y0=Math.max(0,Math.ceil(Math.min(ay,by,cy1)-.5)),y1=Math.min(H-1,Math.floor(Math.max(ay,by,cy1)-.5));
@@ -438,10 +444,49 @@ function draw(d,fast,now){
     targets.push({ref:v,a:p,rr:rr+3})
    }
  }
- if(transit&&ch){
+ drawWalk(now,sc);
+}
+// Draw only the local continuation through a fold. The depth test still
+// clips the rest of the graph, and chamber and panel coordinates never move.
+function drawWalk(now,sc){
+ const target=screen(active),hidden=!target.vis;
+ el('reveal').hidden=!hidden||!!anim||moving||spin;
+ const size=Math.max(.68,sc);
+ if(ch){
+   for(const e of active.e){
+     const path=e.cPts.map(screen),covered=[];
+     for(let i=1;i<path.length;i++){
+       let a=path[i-1],b=path[i];
+       if(!a.vis&&!b.vis)covered.push([a,b])
+     }
+     if(!covered.length)continue;
+     for(const [a,b] of covered)targets.push({ref:e.dualref,a,b,rr:6});
+     const used=e.t===changed;
+     // Keep a white underlay so dashes remain legible across other colours.
+     linePath(covered,'#fff',(used?8:6)*size,used?.92:.72);
+     ctx.setLineDash([6*size,6*size]);
+     linePath(covered,palette[e.t],(used?4.6:3.4)*size,used?1:.82);
+     ctx.setLineDash([]);
+     const q=screen(active.next[e.t]);
+     if(!q.vis){
+       disk(q,5.7*size,'white',palette[e.t],2.7*size);
+       targets.push({ref:active.next[e.t],a:q,rr:9*size})
+     }
+   }
+ }
+ if(hidden){
+   disk(target,13*size,'white');
+   ctx.setLineDash([4*size,4*size]);
+   disk(target,12*size,'white',ink,2*size);ctx.setLineDash([]);
+   disk(target,9*size,'#ffd052',ink,1.7*size);
+   disk(target,3.8*size,ink);
+   targets.push({ref:active,a:target,rr:12*size})
+ }
+ if(transit){
    let t=clamp((now-transit.start)/transit.duration,0,1);
-   let p=screen(transit.edge.dual(transit.reverse?1-t:t));
-   if(p.vis)disk(p,9*sc,'#ffda57',ink,2.7*sc)
+   const p=screen(transit.edge.dual(transit.reverse?1-t:t));
+   disk(p,12*size,'white');
+   disk(p,9*size,'#ffda57',ink,2.7*size)
  }
 }
 function hit(x,y,touch){
@@ -456,27 +501,18 @@ function hit(x,y,touch){
  let k=owners[Math.floor(y*K)*W+Math.floor(x*K)];return k>=0?d.faces[k]:null
 }
 
-// The same coloured complex can be projected with any chamber in the
-// foreground. Left multiplication commutes with the three right moves.
 const scheme=1;
 const tints=[[139,222,230],[187,184,244],[132,199,254],[147,231,193],[255,186,165],[244,177,200],[249,208,156],[213,184,234]];
-const physical=models[0].faces.map(f=>({
- unit:{p:f.p,n:f.n,sample:f.sample,ao:f.ao},
- rims:f.e.map(e=>({path:e.path,cross:e.cross,incPts:e.incPts,cPts:e.cPts}))
-}));
-function chartAt(anchor){
- const back=[];
- anchor.w.forEach((v,i)=>back[v]=i+1);
- for(const f of d.faces){
-   let k=d.lookup.get(f.w.map(x=>back[x]).join()).id;
-   d.perm[k]=f.id;
-   Object.assign(f,physical[k].unit);
-   f.e.forEach((edge,i)=>Object.assign(edge,physical[k].rims[i]));
- }
- for(const v of d.nodes)Object.assign(v,v.fs[0].sample(+(v.t===1),+(v.t===2)));
- camera=d.cam;pan=[0,0];zoom=1.07;anim=null;
+// Sightlines for Find. Sampling directions on the unit sphere and testing
+// rays against the mesh gives a clear view of each of the 16 fundamental
+// chambers. Reflections and the exchange of the two axes give the other 112.
+const poles=[[651,426,629],[-899,-189,395],[-82,695,714],[-694,-454,559],[-395,-534,-747],[-654,-529,541],[234,-248,-940],[302,-341,-890],[931,-68,-358],[-344,552,760],[700,-134,-702],[677,-388,-626],[-826,-469,-312],[-311,-325,893],[-449,-418,-790],[-369,-295,881]];
+function poleFor(f){
+ const fold=[1,0,0,1,2,3,3,2,1];
+ const [x,y,z]=poles[fold[f.side?f.y+1:f.x]+4*fold[f.side?f.x:f.y+1]];
+ return unit([Math.sign(f.p[0])*(f.side?y:x),Math.sign(f.p[1])*(f.side?x:y),f.side?-z:z])
 }
-let mode='surface',surfaceLabels=false,flatLabels=true;
+let mode='surface',surfaceLabels=false,flatLabels=true,pairHand=1;
 const atlasSVG=document.getElementById('atlasSVG');
 function drawFlat(){
  const close=mode==='pair',W=plot.clientWidth,H=plot.clientHeight;
@@ -484,47 +520,53 @@ function drawFlat(){
  const scale=Math.min(W/(close?two?2.36:4.15:4.25),H/(close?two?4.15:2.4:4.25));
  const ang=pi/4,ap=cos(pi/8),dist=ap*scale;
  const on=active.next[2],left=active.side?on:active,right=left.next[2];
- let layers=['','','','',''];
- const dx=two?0:dist,dy=two?dist:0;
+ const layers=['','','',''],centres=new Map(),origins=new Map();
+ const step=transit;transit=null;
+ const source=step&&step.edge.fs[+step.reverse];
+ const dx=two?0:dist,dy=two?dist:0,rightHand=left.x%2===right.y%2?-1:1;
  const line=([x,y],[a,b],col,sw)=>'<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="'+col+'" stroke-width="'+sw+'" fill="none" stroke-linecap="round"/>';
  function dotText(x,y,r,fill,col,txt='',size=0,st='#fff',sw=1){
   return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+st+'" stroke-width="'+sw+'"/>'+(txt?'<text x="'+x+'" y="'+(y+.345*size)+'" fill="'+col+'" text-anchor="middle" font-size="'+size+'">'+txt+'</text>':'')
  }
  function ring(block,x,y,start,sign,R){
+   const pieces=['','','',''];
+   origins.set(block,[x,y]);
    let C=d.faces[block*8].a[2],fill='rgb('+tints[block%8].join(',')+')';
    let P=(u,r)=>[x+r*R*cos(start+sign*ang*u),y+r*R*sin(start+sign*ang*u)];
    for(let j=0;j<8;j++){
     let f=d.faces[block*8+j],a=P(j-.5,1),b=P(j+.5,1),q=P(j,.60),q2=P(j+1,.60),t=j%2;
+    centres.set(f,{q,rim:P(j,ap)});
     let selected=active===f,lit=mark?.fs.includes(f),mate=on===f;
     let band=selected?'#ffcd46':lit?'#ffe9a1':mate?'#bbf5d9':fill;
     let sw=close?1.8:1;
     let attr=' data-f="'+f.id+'" tabindex="0" role="button" aria-label="Chamber '+f.no+', '+nameOf(f)+'"';
-    layers[0]+='<g'+attr+'><title>Chamber '+f.no+' · '+nameOf(f)+'</title><path d="M'+x+' '+y+' L'+a+' '+b+'Z" fill="'+band+'" fill-opacity="'+(selected||mate||lit?1:.50)+'" stroke="'+(inc?'#55718c':'white')+'" stroke-width="'+(inc?sw:.7)+'"/></g>';
-    if(selected||mate)layers[1]+=line(a,b,palette[2],close?5:3);
+    pieces[0]+='<g'+attr+'><title>Chamber '+f.no+' · '+nameOf(f)+'</title><path d="M'+x+' '+y+' L'+a+' '+b+'Z" fill="'+band+'" fill-opacity="'+(selected||mate||lit?1:.50)+'" stroke="'+(inc?'#55718c':'white')+'" stroke-width="'+(inc?sw:.7)+'"/></g>';
+    if(selected||mate)pieces[1]+=line(a,b,palette[2],close?5:3);
     if(ch){
-     layers[1]+=line(q,q2,'#fff',close?6:3)+line(q,q2,palette[t],close?3.5:1.55)
+     pieces[1]+=line(q,q2,'#fff',close?6:3)+line(q,q2,palette[t],close?3.5:1.55)
     }
     let size=close?clamp(R*.086,10,19):clamp(R*.179,8.2,15);
     let r=size*(f.no>=100?1.08:.95);
     let bg=selected?'#ffcf47':mate?'#ddffea':lit?'#fff5b9':ink;
     let txt=selected||lit||mate?ink:ch?'#fff':ink;
-    layers[2]+='<g data-f="'+f.id+'">'+dotText(...q,ch||selected||mate?r:0,bg,txt,f.no,size,selected?ink:mate?palette[2]:'#fff',selected||mate?1.85:ch?1:0)+'</g>';
+    pieces[2]+='<g data-f="'+f.id+'">'+dotText(...q,ch||selected||mate?r:0,bg,txt,f.no,size,selected?ink:mate?palette[2]:'#fff',selected||mate?1.85:ch?1:0)+'</g>';
     if(inc){
      let node=f.a[1-t],sz=close?clamp(R*.067,9,16):0;
      let radius=close&&showLabels?sz*1.2:clamp(R*.041,2,7);
-     layers[3]+='<g data-v="'+node.id+'"><title>'+node.id+'</title>'+dotText(...b,radius,palette[node.t],'white',sz&&showLabels?node.id:'',sz,node===mark?'#f5b400':'white',node===mark?3:1)+'</g>';
+     pieces[3]+='<g data-v="'+node.id+'"><title>'+node.id+'</title>'+dotText(...b,radius,palette[node.t],'white',sz&&showLabels?node.id:'',sz,node===mark?'#f5b400':'white',node===mark?3:1)+'</g>';
     }
    }
    const size=close?clamp(R*.09,12,23):clamp(R*.176,8.2,15);
-   if(inc) layers[3]+='<g data-v="'+C.id+'"><title>'+C.id+'</title>'+dotText(x,y,showLabels?size*1.15:4,palette[2],'white',showLabels?C.id:'',size,C===mark?'#f5b400':'white',C===mark?3:1.2)+'</g>';
+   if(inc) pieces[3]+='<g data-v="'+C.id+'"><title>'+C.id+'</title>'+dotText(x,y,showLabels?size*1.15:4,palette[2],'white',showLabels?C.id:'',size,C===mark?'#f5b400':'white',C===mark?3:1.2)+'</g>';
+   pieces.forEach((v,i)=>{if(v)layers[i]+='<g data-ring="'+block+'">'+v+'</g>'})
  }
  if(close){
-  let angle=two?pi/2:0,sg=left.x%2===right.y%2?-1:1;
-  ring(left.block,W/2-dx,H/2-dy,angle-left.x*ang,1,scale);
-  ring(right.block,W/2+dx,H/2+dy,angle+pi-sg*right.y*ang,sg,scale);
+  let angle=two?pi/2:0;
+  ring(left.block,W/2-dx,H/2-dy,angle-pairHand*left.x*ang,pairHand,scale);
+  ring(right.block,W/2+dx,H/2+dy,angle+pi-rightHand*pairHand*right.y*ang,rightHand*pairHand,scale);
   if(ch){
    let a=[W/2-dx*(1-.60/ap),H/2-dy*(1-.60/ap)],b=[W-a[0],H-a[1]];
-   layers[1]+=line(a,b,'white',7)+line(a,b,palette[2],4)
+   layers[1]+='<g data-seam="true">'+line(a,b,'white',7)+line(a,b,palette[2],4)+'</g>'
   }
  }else{
   let gap=scale*1.043;
@@ -535,6 +577,38 @@ function drawFlat(){
  }
  atlasSVG.setAttribute('viewBox','0 0 '+W+' '+H);
  atlasSVG.innerHTML=layers.map((l,i)=>'<g'+(i===1?' pointer-events="none"':'')+'>'+l+'</g>').join('');
+ if(!step||!centres.has(source)||typeof atlasSVG.animate!=='function')return;
+ const a=centres.get(source),b=centres.get(active);
+ const turning=close&&changed!==2;
+ // Keep the departing octagon still while the dot travels, then turn
+ // that same octagon one sector to put the next green seam in the middle.
+ const turn=mod(active.id-source.id+4,8)-4;
+ const angle=45*turn*pairHand*(active.side?rightHand:1);
+ const marker=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ for(const [key,val] of Object.entries({r:close?8:5,fill:'#ffcf47',stroke:ink,'stroke-width':2,'pointer-events':'none'}))marker.setAttribute(key,val);
+ const host=document.createElementNS('http://www.w3.org/2000/svg','g');
+ if(turning)host.dataset.ring=active.block;
+ host.append(marker);atlasSVG.append(host);
+ const at=([x,y])=>({transform:'translate('+x+'px,'+y+'px)'});
+ // Two copies of a cut green edge appear in the overview.
+ const frames=!close&&changed===2?[at(a.q),{...at(a.rim),offset:.5},{...at(b.rim),offset:.5},at(b.q)]:[at(a.q),at(b.q)];
+ const motion=marker.animate(frames,{duration:turning?300:470,easing:'ease-in-out'});
+ motion.onfinish=()=>host.remove();
+ if(turning){
+   const [x,y]=origins.get(active.block);
+   const options={delay:300,duration:320,fill:'backwards',easing:'ease-in-out'};
+   for(const g of atlasSVG.querySelectorAll('[data-ring],[data-seam]')){
+     if(+g.dataset.ring!==active.block){
+       g.animate([{opacity:0},{opacity:1}],options);continue
+     }
+     g.style.transformOrigin=x+'px '+y+'px';
+     g.animate([{transform:'rotate('+angle+'deg)'},{transform:'rotate(0deg)'}],options);
+     for(const label of g.querySelectorAll('text')){
+       label.style.transformBox='fill-box';label.style.transformOrigin='center';
+       label.animate([{transform:'rotate('+(-angle)+'deg)'},{transform:'rotate(0deg)'}],options)
+     }
+   }
+ }
 }
 function flatClick(e){
  let t=e.target.closest('[data-f],[data-v]');
@@ -549,11 +623,15 @@ atlasSVG.onkeydown=e=>{
  e.preventDefault();flatClick(e);requestAnimationFrame(()=>atlasSVG.querySelector('[tabindex][data-f="'+active.id+'"]')?.focus())
 };
 function switchView(k){
- setSpin(false);hideHot();if(mode==='surface')surfaceLabels=showLabels;else flatLabels=showLabels;mode=k;showLabels=mode==='surface'?surfaceLabels:flatLabels;transit=null;
+ setSpin(false);hideHot();
+ if(mode==='surface')surfaceLabels=showLabels;else flatLabels=showLabels;
+ if(mode!==k)pairHand=1;
+ mode=k;showLabels=mode==='surface'?surfaceLabels:flatLabels;transit=null;
  el('app').classList.toggle('flat',k!=='surface');
  for(let s of ['surface','all','pair'])pressed(s,s===k);
- el('caption').textContent=k==='all'?'Gold is the active chamber. Green marks its partner across the outer edge.':'The two octagons share the edge crossed by move 3.';
- if(k==='surface')chartAt(active);
+ el('caption').textContent=k==='all'?'Gold is the active chamber. Green marks its partner across the outer edge.':'Moves 1 and 2 turn the octagon. Move 3 crosses the shared green edge.';
+ anim=null;
+ if(k==='surface')aim(active);
  refresh()
 }
 
@@ -568,8 +646,13 @@ function frame(now){
  if(spin)camera=times(rot(d.double?unit(apply(camera,[1,0,0])):[0,1,0],Math.min(now-then,50)*.00046),camera);
  then=now;
  if(anim){
-   let t=clamp((now-anim.t)/anim.ms,0,1),k=t*t*(3-2*t);
-   camera=anim.orbit?anim.orbit(k):times(rot(anim.axis,anim.angle*k),anim.start);pan=mix(anim.pan,anim.toPan,k);
+   let t=anim.ms?clamp((now-anim.t)/anim.ms,0,1):1,k=t*t*(3-2*t);
+   if(anim.angle)camera=times(rot(anim.axis,anim.angle*k),anim.start);
+   if(anim.focus){
+     // Interpolate the chamber's position on screen even while rotating.
+     const [x,y]=apply(camera,anim.focus.p);
+     pan=[anim.offset[0]*(1-k)-x*rad,anim.offset[1]*(1-k)+y*rad]
+   }else pan=mix(anim.pan,anim.toPan,k);
    if(t>=1)anim=null
  }
  if(transit&&now-transit.start>transit.duration)transit=null;
@@ -596,9 +679,26 @@ function setSpin(b){
 }
 function aim(o=active,force=false){
  if(mode!=='surface')return;
- let p=screen(o),inside=p.x>30&&p.y>30&&p.x<fw-30&&p.y<fh-30;
- if(!force&&p.vis&&inside&&p.c>.12)return;
- chartAt(active);request()
+ anim=null;
+ const now=performance.now();
+ if(force){
+   // Find may rotate the camera, never relabel the surface or reset zoom.
+   if(!fw||!fh)return;
+   const p=screen(o);
+   const dir=p.vis&&p.c>.35?camera[2]:poleFor(o);
+   const [axis,angle]=towards(apply(camera,dir),[0,0,1]);
+   anim={focus:o,start:camera,axis,angle,t:now,ms:350+angle*170,offset:[p.x-fw/2,p.y-fh/2]}
+ }else{
+   // The viewport may have changed size while the flat view was open.
+   const w=plot.clientWidth,h=plot.clientHeight,r=surfaceRadius(w,h);
+   const [u,v]=apply(camera,o.p);
+   const x=w/2+pan[0]+u*r,y=h/2+pan[1]-v*r;
+   const dx=clamp(x,32,w-32)-x,dy=clamp(y,32,h-32)-y;
+   if(!dx&&!dy)return;
+   anim={pan:pan.slice(),toPan:[pan[0]+dx,pan[1]+dy],t:now,ms:420}
+ }
+ if(softMotion)anim.ms=0;
+ request()
 }
 function setZoom(z,anchor){
  let old=zoom;zoom=clamp(z,.62,3.8);
@@ -665,9 +765,15 @@ function refresh(prev=null){
 function visit(f,find=true){
  
  let old=active;changed=old.next.indexOf(f);
+ // The two boundary edges must meet A to A and B to B. Flip only the
+ // incoming octagon, never the one in which the user is walking.
+ if(mode==='pair'&&f.side&&f.x===old.x&&(old.y+f.y)%2)pairHand*=-1;
  if(mark&&!mark.fs.includes(f))mark=null;
  if(changed!==-1&&!softMotion){
-   let edge=old.e[changed];transit={edge,reverse:edge.fs[1]===old,start:performance.now(),duration:490}
+   let edge=old.e[changed],start=performance.now(),duration=490;
+   // A second press of the same colour reverses the bead where it is.
+   if(transit?.edge===edge)start-=duration-clamp(start-transit.start,0,duration);
+   transit={edge,reverse:edge.fs[1]===old,start,duration}
  }else transit=null;
  active=f;if(spin)setSpin(false);hideHot();
  if(find)aim(f);refresh(old)
@@ -675,7 +781,11 @@ function visit(f,find=true){
 function select(ref){
  
  if(!ref){mark=null;hideHot();refresh();return}
- if(ref.kind==='face'){visit(ref);return}
+ if(ref.kind==='face'){
+   if(ref===active&&!screen(ref).vis)aim(ref,true);
+   else visit(ref);
+   return
+ }
  if(ref.kind==='dual'){
   let e=ref.edge;
   if(e.fs.includes(active))visit(active.next[e.t]);
@@ -691,7 +801,7 @@ function select(ref){
 }
 function reset(){
  setSpin(false);anim=transit=hot=mark=null;changed=-1;active=d.base;
- chartAt(active);inc=ch=true;showLabels=mode!=='surface';hideHot();refresh()
+ camera=d.cam;pan=[0,0];zoom=1.07;pairHand=1;inc=ch=true;showLabels=mode!=='surface';hideHot();refresh()
 }
 function hideHot(){if(hot){hot=null;request()}el('hint').hidden=true;canvas.style.cursor=moving?'grabbing':'grab'}
 function hover(ref){
@@ -717,10 +827,10 @@ el('ch').onclick=()=>{ch=!ch;hideHot();refresh()};
 el('labels').onclick=()=>{showLabels=!showLabels;refresh()};
 el('clear').onclick=()=>select(null);
 el('spin').onclick=()=>setSpin(!spin);
-el('centerView').onclick=()=>{setSpin(false);aim(active,true)};
+el('centerView').onclick=el('reveal').onclick=()=>{setSpin(false);aim(active,true)};
 el('reset').onclick=()=>reset();
 el('smaller').onclick=()=>setZoom(zoom/1.2);
-el('larger').onclick=()=>{let p=screen(active);setZoom(zoom*1.2,p.vis?[p.x,p.y]:null)};
+el('larger').onclick=()=>{let p=screen(active);setZoom(zoom*1.2,[p.x,p.y])};
 el('help').onclick=()=>{setSpin(false);hideHot();el('guide').showModal()};
 el('dismiss').onclick=el('x').onclick=()=>el('guide').close();
 el('guide').onclick=e=>{let b=el('guide').getBoundingClientRect();if(e.target===el('guide')&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))el('guide').close()};
@@ -771,7 +881,7 @@ window.addEventListener('keydown',e=>{
  }else return;
  e.preventDefault()
 });
-new ResizeObserver(()=>{pan=[0,0];request()}).observe(plot);
+new ResizeObserver(request).observe(plot);
 
 
 document.fonts.ready.then(request);reset();
