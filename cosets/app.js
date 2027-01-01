@@ -7,7 +7,7 @@ const types=[0,1,2],noun=['vertex','edge','face'],cap=['Vertex','Edge','Face'],p
 const letters=['v','e','f'],sym=['x','e','F'],colors=['red','blue','green'];
 const sets=types.map(t=>O.filter(o=>o.t===t).map(o=>o.id));
 const parts=types.map(components);
-const titles=['Cube','Incidence','Cosets','Intersections','Chambers','Stabilizers'];
+const titles=['Cube','Incidence graph','Cosets','Intersections','Chambers','Stabilizers'];
 const paths=['cube','incidence','cosets','intersections','chambers','stabilizers'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>';
@@ -32,7 +32,7 @@ const textbtn=(a,t)=>btn(a,t,'textbutton');
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 function initial(){
   return {step:0,partNo:0,expanded:false,cosetGraph:false,b:0,c:0,t:0,types:[0,1],pick:Q[0].a.slice(),rot:false,cut:-1,g:0,part:[],
-    flat:false,linksOn:false,labels:false,local:false,history:[]};
+    flat:false,linksOn:false,labels:false,local:false,showChamber:false,history:[]};
 }
 let s=initial(),timer=0,cam=[34,24,1],anim=null,frameId=0,blend=0,spin=false,last=0;
 const C=()=>Q[s.c].a,B=()=>Q[s.b].a;
@@ -127,9 +127,9 @@ function shortWord(c){
 }
 const stages=[
   ['Objects','Chamber'],
-  ['Nodes','Links'],
+  ['Elements','Adjacency'],
   ['Symmetries','Stabilizer','Left coset'],
-  ['Test a pair','All links'],
+  ['Incident pairs','Coset geometry'],
   ['Chamber graph','Components'],
   ['Involutions','Walk','Proof']
 ];
@@ -140,6 +140,7 @@ function step(n,hash=true,p=0){
   s.step=n;s.partNo=p;s.expanded=false;s.local=false;s.cut=-1;s.history=[];
   s.rot=false;s.linksOn=n>=3||n===1&&p===1;s.labels=n>0&&n<4;
   s.cosetGraph=n===3&&p===1;
+  if(n===1&&previous!==1)s.showChamber=false;
   if(n===2){
     if(p===0&&s.c===s.b)s.c=moves[s.b][0];
     if(p===1)s.c=s.b;
@@ -165,9 +166,10 @@ function step(n,hash=true,p=0){
   if(n!==3)s.g=symmetry(s.c);
   const targetHash='#'+paths[n]+(p?'/'+(p+1):'');
   if(hash&&location.hash!==targetHash)location.hash=targetHash;
-  let flat=n>=3||n===2&&p===2;
+  if(previous===2&&n!==2)cam[2]=1;
+  let flat=n>=3;
   if(n===4&&p===0)flat=false;
-  if(n===1&&p===1)flat=true;
+  if(n===1)blend=0;
   s.flat=flat;
   if((n>=4)!==(previous>=4))blend=Number(flat);
   update(true);
@@ -209,84 +211,116 @@ function grid(){
 function cubeLesson(){
   if(!s.partNo){
     const t=s.t,i=focus();
-    const hints=['A vertex is a corner. Three edges meet at this one.','An edge joins two vertices. Here its endpoints are '+O[i].vs.slice(0,2).map(j=>obj(j)).join(' and ')+'.','A face is a square bounded by four edges. Its corners are '+O[i].vs.map(j=>obj(j)).join(', ')+'.'];
-    return head('Explore the cube','Drag the cube to turn it. Select a corner, an edge or a face. These are the three types of objects in our geometry.')+
+    const hints=['Three edges and three faces contain this vertex.','Its endpoints are '+O[i].vs.slice(0,2).map(j=>obj(j)).join(' and ')+'. Two faces contain this edge.','Its vertices are '+O[i].vs.map(j=>obj(j)).join(', ')+'. Four edges bound this face.'];
+    return head('From incidence to cosets','Our aim is to express an incidence geometry as a <b>coset geometry</b>. We will represent each element of the cube by a coset in its symmetry group and recover incidence from coset intersections.')+
+      block('The elements of the cube',para('The cube has three types of elements. Drag to rotate it and select a vertex, an edge or a face.'))+
       '<div class="typecards">'+types.map(k=>btn('type '+k,'<i class="dot"></i><strong>'+sets[k].length+' '+plural[k]+'</strong>',letters[k],press(k===t))).join('')+'</div>'+
       box('<div class="row"><h3>'+cap[t]+' '+obj(i)+'</h3>'+btn('object '+sets[t][(sets[t].indexOf(i)+1)%sets[t].length],'Next '+noun[t]+' →','textbutton')+'</div>'+para(hints[t]))+
-      block('When are two objects incident?',para('When one lies on the other. A corner lies on an edge, an edge lies on a face, and a corner can also lie on a face.'));
+      block('Incidence and symmetry',para('Two elements of different types are <b>incident</b> when one lies on the other.')+
+        para('We will use <b>incidence transitivity</b>. For each pair of types, a symmetry can send any incident pair to any other incident pair of those types.'));
   }
-  return head('Pick a chamber','A vertex on an edge, together with a face containing that edge, gives three pairwise incident objects. This triple is a <b>chamber</b>. Follow the gold triangle.')+
-    block('Choose its three objects',choose(types,C())+
-    note('The other menus adjust to keep all three incident. Try changing just one object using the buttons.')+moveButtons())+
-    block('Choose a reference',para('Use one chamber as the starting point for all comparisons. We call it the <b>base chamber</b> and write it as '+math('(x, e, F)')+'.')+
-    row('<b>Base chamber</b>',triple(B()))+
+  return head('Chambers of the cube','A vertex, an edge and a face form a <b>chamber</b> when they are pairwise incident. They are represented by a gold triangle.')+
+    block('The selected chamber',choose(types,C())+
+    note('The menus keep the three elements incident. Each button below changes just one of them.')+moveButtons())+
+    block('The base chamber',para('Choose a chamber as a reference. Its vertex, edge and face will be the starting points for the three families of cosets.')+
+    row('<b>Base chamber</b>','<span>'+triple(B())+'</span>')+
     btn('base',s.c===s.b?'This is the base chamber':'Use this chamber as the base','whole',s.c===s.b?'disabled':''));
 }
 function incidenceLesson(){
   const i=focus(),t=s.t,near=O.filter(o=>incident(i,o.id));
   const others=types.filter(k=>k!==t);
-  if(!s.partNo)return head('One node per object','Keep each vertex in place. Put a blue node at the midpoint of each edge and a green node at the centre of each face.')+
-    block('Follow the colours',objectTabs(t)+choose([t],C())+
-    para('The node '+obj(i)+' represents the entire '+noun[t]+'. Turn the cube to find the nodes on the back.'))+
-    box('<h3>8 + 12 + 6 = 26 nodes</h3>'+para('The cube has eight corners, but the incidence graph needs a node for every object of every type.'));
-  return head('Connect incident objects','Join two nodes when the corresponding objects are incident. Even a vertex and a face get a direct link. Each chamber becomes a triangle.')+
-    block('Inspect a neighbourhood',objectTabs(t)+choose([t],C())+
-    row('<b>'+obj(i)+' has '+near.length+' neighbours</b>',textbtn('local',s.local?'Show all links':'Isolate its links'))+
-    others.map(k=>'<div class="chips">'+near.filter(o=>o.t===k).map(o=>objectBtn(o.id,'near',C().includes(o.id))).join('')+'</div>').join('')+
-    note('Pick a neighbour. The two outlined neighbours complete the gold chamber.'))+
-    box('<h3>72 links</h3>'+para('There are 24 vertex–edge, 24 vertex–face and 24 edge–face pairs. The outer triangle counts as a chamber too.'))+
-    btn('view',s.flat?'See the links on the cube':'Flatten the graph','whole');
+  const title=s.partNo?'Adjacency and incidence':'The incidence graph of the cube';
+  const lead=s.partNo?'Two nodes of the <b>incidence graph</b> are adjacent precisely when the elements they represent are incident. This includes a vertex and any face containing it.':
+    'The <b>incidence graph</b> records the geometry we want to reconstruct. Each element gives a node, its colour records the type, and the edges record incidence.';
+  const detail=s.showChamber?
+    block('Chamber '+triple(C()),choose(types,C())+moveButtons()+
+      para('These three elements are pairwise incident. Their nodes form a triangle in the graph. Every triangle represents a chamber, including the outer triangle.')+
+      note('Choose a triangle in either drawing or change a single element above.')):
+    block('Elements and nodes',objectTabs(t)+choose([t],C())+
+      para('The '+noun[t]+' '+obj(i)+' corresponds to the '+colors[t]+' node '+obj(i)+'. Select an element in either drawing to see it in both.'));
+  if(!s.partNo)return head(title,lead)+detail+
+    box('<h3>26 nodes</h3>'+para('There are 8 vertices, 12 edges and 6 faces. A blue node represents an entire edge of the cube. A green node represents an entire face.'))+
+    (s.showChamber?'':btn('mode 1','Show a chamber in both drawings','whole'));
+  return head(title,lead)+detail+
+    (s.showChamber?btn('mode 0','Inspect incident elements','whole'):
+    block('Elements incident with '+obj(i),
+      row('<b>'+near.length+' neighbours</b>',textbtn('local',s.local?'Show the full graph':'Isolate neighbours'))+
+      others.map(k=>'<div class="chips">'+near.filter(o=>o.t===k).map(o=>objectBtn(o.id)).join('')+'</div>').join('')+
+      note('Select a neighbour to inspect its incident elements.')))+
+    box('<h3>72 edges of the incidence graph</h3>'+para('There are 24 vertex–edge, 24 vertex–face and 24 edge–face incidences. Our next aim is to recover all of them from the group.'));
 }
+// Identical grid columns keep corresponding elements aligned, even for e10–e12.
+function comparison(g,numbered){
+  const oneRow=(label,ids)=>'<span class="mapping-label">'+label+'</span>'+ids.map(i=>obj(i,true)).join('');
+  return '<div class="mapping">'+oneRow('Base chamber',B())+oneRow('Image under '+math(numbered?sgn(g):'<i>g</i>'),Q[image(g)].a)+'</div>';
+}
+const stabName=x=>'Stab<sub>G</sub>('+tag(x)+')';
 function cosetLesson(){
   const t=s.t,x=B()[t],y=focus(),H=stabilizer(t),Y=coset(y),g=symmetry(s.c);
   const next=sets[t][(sets[t].indexOf(y)+1)%sets[t].length];
-  if(s.partNo===0)return head('Move the whole chamber','A symmetry carries the cube onto itself. It moves the three objects together and preserves incidence. We call the full group of 48 symmetries '+math('G')+'.')+
-    block('Follow one symmetry',row('<b>Base</b>',triple(B()))+row('<b>Image under '+math(sgn(g))+'</b>',triple(C()))+
-      '<div class="actions">'+btn('origin','Identity')+btn('neighbour 0','Reflection')+btn('sym '+product(symmetry(moves[s.b][0]),symmetry(moves[s.b][1])),'Rotation')+'</div>'+
-      note('The labels show where each object went. Dragging only changes your viewpoint.')+
-      btn('inspect '+g,'Compare base and image','whole'))+
-    box('<h3>One symmetry per chamber</h3>'+para('Each of the 12 edges has two endpoints and two faces. This gives 48 chambers. Exactly one symmetry carries the base chamber to each of them.')+
-    textbtn('proof48','Why exactly one?'));
-  if(s.partNo===1)return head('What stays fixed?','Keep the base '+noun[t]+' '+obj(x)+' in place. All symmetries doing this form a subgroup of '+math('G')+', called its <b>stabilizer</b>.')+
-    block('Choose the object to fix',objectTabs(t)+row('Base chamber',triple(B()))+eq(sub(t)+' = Stab<sub>G</sub>('+tag(x)+')'))+
-    block(H.length+' symmetries fix '+obj(x),list(H,'sym',g,letters[t])+
-      note('Choose a symmetry above. The other objects may change, but '+obj(x)+' stays in the image.')+
-      box(row(math(sgn(g))+' sends',triple(B()))+row('to',triple(C()))+textbtn('inspect '+g,'Inspect '+sgn(g)))+
-      note('Fixing an edge or face means preserving it as a whole. Its vertices may move.'));
-  return head('A whole coset for one object','Choose a target '+noun[t]+'. We want <b>all</b> symmetries carrying '+obj(x)+' there. Start with one such symmetry '+math(sgn(g))+'.')+
-    '<div class="stack" style="margin-top:14px">'+objectTabs(t)+
+  const motion=CubeMotion.describe(g);
+  if(s.partNo===0){
+    const r=symmetry(moves[s.b][0]),a=product(r,symmetry(moves[s.b][1]));
+    return head('The automorphism group','An <b>automorphism</b> is a permutation of the elements that preserves types and incidence in both directions. The full automorphism group '+math('<i>G</i>')+' of the cube consists of its 48 symmetries.')+
+      block('The action of a symmetry '+math('<i>g</i>'),
+        '<div class="actions presets">'+btn('origin','Identity','',press(!g))+btn('neighbour 0','Reflection','',press(g===r))+btn('sym '+a,'Rotation','',press(g===a))+'</div>'+
+        para(motion.detail,'small')+comparison(g,false)+
+        note('Select an element on the cube to change the image chamber. Dragging only changes the viewpoint.')+
+        btn('inspect '+g,'Compare base and image','whole'))+
+      box('<h3>Strict transitivity on chambers</h3>'+para('For every chamber there is <b>exactly one</b> element of '+math('<i>G</i>')+' sending the base chamber to it. The 12 edges, each with two endpoints and two incident faces, give 48 chambers.')+
+        textbtn('proof48','Why does this symmetry exist and why is it unique?'));
+  }
+  if(s.partNo===1)return head('The stabilizer of a base element','We want to represent each '+noun[t]+' by <b>all</b> the symmetries sending the base '+noun[t]+' '+obj(x)+' to it. What set represents '+obj(x)+' itself?')+
+    block('The base '+noun[t],objectTabs(t)+
+      para('The symmetries fixing '+obj(x)+' form a subgroup of '+math('<i>G</i>')+', called its <b>stabilizer</b>.')+
+      eq(stabName(x)+' = { g ∈ G ∣ g('+tag(x)+') = '+tag(x)+' }'))+
+    block(H.length+' symmetries fix '+obj(x),
+      note('We now number the 48 symmetries, with '+math(sgn(0))+' the identity. Choose one below to see how it acts.')+
+      list(H,'sym',g,letters[t])+
+      box(para(motion.detail,'small')+comparison(g,true)+textbtn('inspect '+g,'Compare the chambers'))+
+      note('Fixing an edge or a face means preserving it as a whole. Its vertices may move.'));
+  return head('Elements as left cosets','For a chosen '+noun[t]+' '+obj(y)+', collect all symmetries that send the base '+noun[t]+' '+obj(x)+' to '+obj(y)+'. This set will label the node '+obj(y)+' in the incidence graph.')+
+    '<div class="stack target-choice">'+objectTabs(t)+
     '<div class="selects"><div>'+note('Base '+noun[t])+'<div style="margin-top:4px">'+obj(x,true)+'</div></div>'+selector(t,y,'Target '+noun[t])+'</div></div>'+
-    block('Multiply the stabilizer on the left',
-      row(math(sub(t))+' fixes '+obj(x),textbtn('object '+next,'Try '+tag(next)+' →'))+
+    eq('C('+tag(y)+') = { g ∈ G ∣ g('+tag(x)+') = '+tag(y)+' }')+
+    block('Why is this a coset?',
+      para('Choose one symmetry '+math('a = '+sgn(g))+' sending '+obj(x)+' to '+obj(y)+'. Write '+math('H = '+stabName(x))+'. The <b>left coset</b> '+math('aH')+' is the set of all products '+math('ah')+' with '+math('h ∈ H')+'.')+
+      para('Each '+math('h ∈ H')+' fixes '+obj(x)+', so '+math('ah')+' sends it to '+obj(y)+'. Conversely, if '+math('g')+' also does this, then '+math('a<sup>−1</sup>g')+' fixes '+obj(x)+'. Thus '+math('a<sup>−1</sup>g ∈ H')+' and '+math('g ∈ aH')+'.')+
+      box(eq('C('+tag(y)+') = aH = a '+stabName(x)),true))+
+    block('The two sets of symmetries',
+      row('<span>'+math('H')+' fixes '+obj(x)+'</span>',textbtn('object '+next,'Try '+tag(next)+' →'))+
       list(H,'inspect',null)+
-      row('<span>'+math(sgn(g)+sub(t))+' sends '+obj(x)+' to '+obj(y)+'</span>',textbtn('inspect '+g,'See '+sgn(g)))+
+      row('<span>'+math('aH')+' sends '+obj(x)+' to '+obj(y)+'</span>',textbtn('inspect '+g,'See '+sgn(g)))+
       list(H.map(h=>product(g,h)),'sym',g,letters[t])+
-      note('Each lower entry is '+math(sgn(g))+' times the entry above. Pick another lower entry as representative. The same set of '+Y.length+' symmetries reappears.'))+
-    box('<h3>This set is a left coset</h3>'+eq('C('+tag(y)+') = '+sgn(g)+sub(t))+
-      para('First fix '+obj(x)+', then apply '+math(sgn(g))+'. Every symmetry sending '+obj(x)+' to '+obj(y)+' arises this way.')+textbtn('proof','Why does this give all of them?'))+
-    textbtn('matrix','Find this coset among all 48 symmetries');
+      note('Each lower entry is '+math('a')+' times the entry above. Choose a different representative '+math('a')+' below the stabilizer. The same '+Y.length+' symmetries remain in the coset.')+
+      textbtn('matrix','Locate the coset in the group'));
 }
 function intersections(){
   const ids=chosen(),good=matches(),[a,d]=ids;
+  const [u,v]=s.types.map(t=>B()[t]);
   const formula=ids.map(i=>'C('+tag(i)+')').join(' ∩ ')+' = '+(good.length?seq(good):'∅');
   const filter=t=>'<div class="stack">'+row('<b>Coset of '+obj(s.pick[t])+'</b>',note('From '+obj(B()[t])))+
     '<div class="indexes '+letters[t]+'">'+coset(s.pick[t]).map(g=>btn('sym '+g,sgn(g),(good.includes(g)?'current ':'')+(s.g===g?'picked':''),'title="'+idLabel(g)+'" aria-label="'+idLabel(g)+'"')).join('')+'</div></div>';
-  if(!s.partNo)return head('Do the cosets meet?','A symmetry in both cosets sends the base pair to the chosen pair in one go. Look for an entry marked in gold in both rows.')+
-    '<div class="stack" style="margin-top:14px">'+tabs('pair',[['01','Vertex · edge'],['02','Vertex · face'],['12','Edge · face']],s.types.join(''))+
-    choose(s.types,s.pick)+'<div class="actions">'+btn('example yes','Incident pair')+btn('example no','Disjoint pair')+'</div></div>'+
+  if(!s.partNo)return head('Incidence as intersection','We have a coset for each of the 8 vertices, 12 edges and 6 faces. When should two of these 26 nodes be adjacent? For different types, the criterion is a <b>nonempty intersection</b>.')+
+    '<div class="stack target-choice">'+tabs('pair',[['01','Vertex · edge'],['02','Vertex · face'],['12','Edge · face']],s.types.join(''))+
+    choose(s.types,s.pick)+'<div class="actions">'+btn('example yes','Incident pair')+btn('example no','Nonincident pair')+'</div></div>'+
     block('',s.types.map(filter).join(''))+
-    box('<h3>'+(good.length?'Incident · two common symmetries':'Not incident · no common symmetry')+'</h3>'+eq(formula)+
-      para(good.length?math(sgn(s.g))+' sends '+obj(B()[s.types[0]])+' to '+obj(a)+' and '+obj(B()[s.types[1]])+' to '+obj(d)+'. The original pair was incident, so its image is too.':'No symmetry sends the incident base pair to this pair. If these objects were incident, transitivity on incident pairs would give one.')+
+    box('<h3>'+(good.length?'Incident · two common symmetries':'Nonincident · no common symmetry')+'</h3>'+eq(formula)+
+      para(good.length?math(sgn(s.g))+' sends '+obj(u)+' to '+obj(a)+' and '+obj(v)+' to '+obj(d)+'. The same symmetry sends both elements of the base pair to the selected pair.':'No symmetry sends the incident base pair '+obj(u)+' and '+obj(v)+' to '+obj(a)+' and '+obj(d)+' together.')+
       (good.length?textbtn('inspect '+s.g,'See both images together'):''),
-      good.length>0);
+      good.length>0)+
+    block('Why the criterion works',
+      para('<b>From intersection to incidence.</b> A common symmetry sends the incident base pair to the selected pair. Automorphisms preserve incidence.')+
+      para('<b>From incidence to intersection.</b> If the selected pair is incident, incidence transitivity gives a single symmetry taking the base pair to it. This symmetry belongs to both cosets.')+
+      textbtn('proof','See the argument in notation'));
   const total=s.reconstructed.length,miss=links.filter(([i,j])=>!s.reconstructed.some(([a,b])=>a===i&&b===j)).length;
-  return head('Rebuild every link','Replace each object by its left coset. Now join two cosets of different types precisely when their intersection is nonempty. This gives the <b>coset geometry</b>.')+
-    block('Compare the two constructions',tabs('rebuild',[[0,'Objects'],[1,'Cosets']],+s.cosetGraph)+
-      note(s.cosetGraph?'These links are computed using only overlapping sets of symmetries. Choose a link to see its intersection.':'These links come from containment on the original cube. Pick a pair or switch to cosets.')+
-      box('<h3>'+total+' links · '+(miss+total-(links.length-miss))+' differences</h3>'+eq(formula)+
-      para('Transitivity on incident pairs gives the reverse implication. Every incident pair is the image of its base pair under one symmetry, so its two cosets meet.'))+
+  return head('The coset geometry','Replace every element by its typed left coset. Join two nodes of different types when the cosets intersect. The resulting graph is the incidence graph of the <b>coset geometry</b>.')+
+    block('The two incidence graphs',tabs('rebuild',[[0,'Cube elements'],[1,'Cosets']],+s.cosetGraph)+
+      note(s.cosetGraph?'These edges are computed from coset intersections alone. Select an edge to see the intersection.':'These edges come from containment on the cube. Switch to cosets to compare the two graphs.')+
+      box('<h3>'+total+' edges · '+(miss+total-(links.length-miss))+' differences</h3>'+eq(formula)+
+      para('The map sending each element to its coset is a bijection on each type. It preserves incidence in both directions, so the two geometries are <b>isomorphic</b>.'))+
       textbtn('proof','Read the proof in both directions'))+
-    block('Is flag transitivity necessary?',para('It suffices, but pair transitivity for each pair of types already recovers incidence. The 24 rotations show the difference.')+btn('expand','Compare rotations and all symmetries','whole'));
+    block('Is flag transitivity necessary?',para('Incidence transitivity suffices. The 24 rotations can send each incident pair to every other pair of its types, although they have two orbits on chambers.')+btn('expand','Compare rotations and all symmetries','whole'));
 }
 function testLesson(){
   if(!s.expanded)return intersections();
@@ -305,7 +339,7 @@ function testLesson(){
     '<div class="stack" style="margin-top:14px">'+
     tabs('pair',[['01','v · e'],['02','v · F'],['12','e · F'],['012','All three']],s.types.join(''))+
     choose(s.types,s.pick)+
-    '<div class="actions">'+btn('example yes','Incident pair')+btn('example no','Disjoint pair')+btn('example triple','Try rotations')+'</div>'+
+    '<div class="actions">'+btn('example yes','Incident pair')+btn('example no','Nonincident pair')+btn('example triple','Try rotations')+'</div>'+
     tabs('group',[[0,'All 48 symmetries'],[1,'24 rotations']],Number(s.rot))+
     box('<h3>'+verdict+'</h3>'+eq(formula)+para(expl,'result')+inequalities+
       (good.length?row(textbtn('inspect '+g,'Inspect '+sgn(g)),good.length>1?textbtn('sym '+good.find(h=>h!==g),'Other witness'):''):'')+
@@ -382,15 +416,16 @@ function conclusion(t,i,j){
 }
 const pages=[cubeLesson,incidenceLesson,cosetLesson,testLesson,chamberLesson,stabLesson];
 function displayInfo(){
-  const t=s.t;
-  if(!s.step&&!s.partNo)return fullName(focus());
+  if(!s.step)return s.partNo?'Chamber '+C().map(tag).join(', '):fullName(focus());
+  if(s.step===1)return s.showChamber?'Chamber '+C().map(tag).join(', '):fullName(focus())+' selected on the cube and in the incidence graph.';
+  if(s.step===2)return CubeMotion.describe(s.g).title+'. '+C().map(tag).join(', ')+'. '+CubeMotion.describe(s.g).detail;
   if(s.step===3){
     const n=matches().length;
     const name=s.rot?(n===1?'rotation':'rotations'):(n===1?'symmetry':'symmetries');
     return chosen().map(tag).join(' and ')+'. '+n+' common '+name+'.';
   }
   const i=symmetry(s.c)+1;
-  return 'Chamber '+i+', '+C().map(tag).join(', ')+'. '+(s.cut>=0?'Fixed '+tag(C()[s.cut])+'.':s.step===2?coset(focus()).length+' symmetries send '+tag(B()[t])+' to '+tag(focus())+'.':'');
+  return 'Chamber '+i+', '+C().map(tag).join(', ')+'. '+(s.cut>=0?'Fixed '+tag(C()[s.cut])+'.':'');
 }
 function update(scroll=false){
   if(s.step===3)s.reconstructed=rebuild();
@@ -411,29 +446,40 @@ function update(scroll=false){
   $('prev').disabled=s.step===0&&s.partNo===0;
   $('advance').innerHTML=(stages[s.step][s.partNo+1]||titles[s.step+1]||'Back to cube')+icon('next');
   for(const [i,b] of [...$('chapters').children].entries())b.setAttribute('aria-pressed',String(i===s.step));
+  if(s.step===1)$('graph').innerHTML=paint(s,cam,1,'inc-');
   controls();draw();
 }
 function controls(){
-  const dual=s.step>=4;
+  const dual=s.step>=4,paired=s.step===1,motion=s.step===2;
+  $('scene').classList.toggle('paired',paired);
+  $('scene').classList.toggle('motion',motion);
+  $('selection').hidden=$('diagram').hidden=$('cubeCaption').hidden=!paired;
+  if(paired){
+    $('elementsMode').setAttribute('aria-pressed',String(!s.showChamber));
+    $('chambersMode').setAttribute('aria-pressed',String(s.showChamber));
+  }
+  $('motionTitle').hidden=!motion;
+  if(motion)$('motionTitle').innerHTML=math(s.partNo?sgn(s.g):'<i>g</i>')+' &nbsp;·&nbsp; '+CubeMotion.describe(s.g).title;
   $('solid').setAttribute('aria-pressed',String(!s.flat));$('flat').setAttribute('aria-pressed',String(s.flat));
   $('figure').classList.toggle('flat',s.flat);$('scene').classList.toggle('isflat',s.flat);
   const first=s.step===0&&!s.partNo;
-  $('flat').parentElement.hidden=s.step===0||s.step===1&&!s.partNo;
+  $('flat').parentElement.hidden=s.step<=2;
   $('camera').hidden=s.flat;
   $('layers').hidden=first;
   $('in').hidden=$('out').hidden=$('find').hidden=first;
   const layer=(act,name,pressed)=>btn(act,'<span class="tick">'+icon('check')+'</span>'+name,'',press(pressed));
-  $('layers').innerHTML=s.flat?'':(s.step===0||s.step===1&&!s.partNo?'':layer('links',dual?'Triangles':'Incidences',s.linksOn))+layer('labels',dual?'Numbers':'Labels',s.labels);
+  $('layers').innerHTML=s.flat?'':(s.step<=2?'':layer('links',dual?'Triangles':'Incidences',s.linksOn))+layer('labels',dual?'Numbers':'Labels',s.labels);
   $('legend').classList.toggle('dual',dual);
   $('legend').innerHTML=types.map(t=>'<span class="'+letters[t]+(s.cut===t?' removed':'')+'"><i></i>'+(dual?'Change '+noun[t]:[8,12,6][t]+' '+plural[t])+'</span>').join('');
   const outside=s.flat&&!dual&&C().includes(6)&&C().includes(25)&&C().includes(14);
-  $('cue').innerHTML=first?icon('drag')+'Drag to rotate · Pick an object':s.flat?(dual?'Select a chamber · Keys 1–3 move':outside?'This chamber is the outer triangle.':'Select a node or a link · 26 nodes and 72 links'):
+  $('cue').innerHTML=first?icon('drag')+'Drag to rotate · Select an element':paired?(s.showChamber?'Choose a triangle in either drawing':'Select an element in either drawing'):s.flat?(dual?'Select a chamber · Keys 1–3 move':outside?'This chamber is the outer triangle.':'Select a node or an edge · 26 nodes and 72 edges'):
       icon('drag')+'Drag to rotate · F to find';
   if(s.step===3&&!s.flat&&!incidentSet(chosen()))$('cue').textContent='Use Flat graph to see both targets';
   $('hover').hidden=true;
 }
 function draw(){
-  $('figure').innerHTML=paint(s,cam,blend);
+  const state=s.step===2?{...s,motion:s.g}:s;
+  $('figure').innerHTML=paint(state,cam,blend);
 }
 function tick(now){
   frameId=0;
@@ -461,6 +507,12 @@ function setDrawing(flat){
 }
 function reveal(force=false){
   if(s.flat)return;
+  if(s.step===2){
+    const [yaw,pitch,scale]=CubeMotion.aim(s.g,s.c);
+    const diff=((yaw-cam[0])%360+540)%360-180;
+    tween([cam[0]+diff,pitch,scale],Math.min(660,310+2*Math.abs(diff)));
+    return;
+  }
   const v=view(...cam);
   let frame=s.c;
   if(s.step===3&&!objectsAgree(Q[frame],chosen())){
@@ -468,7 +520,7 @@ function reveal(force=false){
     frame=closest([s.pick[s.types[0]]]);
   }
   if(!force){
-    const objectOnly=(s.step===0||s.step===1)&&s.partNo===0;
+    const objectOnly=s.step===0&&!s.partNo||s.step===1&&!s.showChamber;
     const visible=objectOnly?v.visible.has(focus()):v.front.includes(Q[frame].a[2]);
     if(visible){
       if(anim&&blend===0&&anim.flat1===0)anim=null;
@@ -512,41 +564,51 @@ function proof(n=s.step){
   const base=B(),x=base[s.t],y=focus(),t=s.t,H=sub(t);
   const a=types.filter(k=>k!==t);
   const texts=[
-    ()=>section('Objects, flags and chambers',
-      'The cube has three types of objects. A vertex is incident with each edge ending there and with each face containing it. An edge is incident with the two faces that contain it.',
-      'A <b>flag</b> consists of pairwise incident objects. A <b>chamber</b> is a maximal flag, here one vertex, one edge and one face. In the next diagram the gold triangle records those three choices.')+
-      section('Fix a reference chamber',
-      'Write '+math('C₀ = (x, e, F)')+' for your base chamber '+triple(base)+'. A symmetry acts on all three objects at once. For example, a reflection can exchange the endpoints of the edge while preserving that edge and its face as sets.',
-      'We use <b>all 48 type-preserving symmetries</b>. Fixing an edge or face means preserving the whole object. Its individual vertices can move.')+
-      section('Why exactly 48?',
-      'Centre the cube at the origin with vertices (±1, ±1, ±1). A symmetry permutes the three coordinate axes and chooses a sign on each. There are 6 × 8 = 48 choices. For the standard base '+triple(Q[0].a)+', the target vertex determines the signs. The direction of the target edge and the normal to the target face determine two of the axis images, so the third is forced.',
-      'A unique symmetry therefore takes the standard chamber to each chamber. For any other base, compose with the inverse of the symmetry taking the standard chamber to that base. This is called a <b>strictly transitive</b> or <b>regular</b> action on chambers.'),
-    ()=>section('A graph of objects',
-      'Keep the colours as type labels. Make one node for every object and one undirected link for every incident pair of different types. To recover the geometry, read the types from the colours and the incidences from the links.',
-      '<table><thead><tr><th>Types</th><th>Count</th></tr></thead><tbody><tr><td>Vertex and edge</td><td>12 edges × 2 ends</td></tr><tr><td>Edge and face</td><td>12 edges × 2 faces</td></tr><tr><td>Vertex and face</td><td>6 faces × 4 corners</td></tr></tbody></table>',
-      'The red–green links record that a vertex lies on a face. They matter even though a path via a blue edge also connects some of these nodes.')+
-      section('Where are the chambers?',
-      'A mutually incident triple is exactly a triangle of the incidence graph. The cube surface is partitioned into 48 such triangles. The planar drawing opens the sphere at one triangle. That chamber is the region outside the surrounding three links.',
-      'The chamber graph reverses the roles. Its nodes are triangles. Two triangles are joined when they share a side, and the colour of the link tells you which object changed.'),
-    ()=>section('Start from one object',
-      'Let '+math('x')+' temporarily stand for a base object of any type. For your '+noun[t]+', take '+math('x')+' = '+obj(x)+' and '+math('y')+' = '+obj(y)+'. Let '+math('H = Stab<sub>G</sub>(x)')+'. Choose one symmetry '+math('g')+' with '+math('g(x) = y')+'.')+
+    ()=>section('The construction',
+      'We start with a geometry and a group of type-preserving automorphisms. Our aim is to describe the same geometry using only the group and the stabilizers of the elements in a base chamber.',
+      'The incidence graph separates the problem into two questions. Which coset represents each node? When should two such nodes be adjacent?')+
+      section('Elements, flags and chambers',
+      'In the cube, a vertex is incident with each edge ending there and with each face containing it. An edge is incident with the two faces that contain it.',
+      'A <b>flag</b> consists of pairwise incident elements. A <b>chamber</b> is a maximal flag, here one vertex, one edge and one face. The current base chamber is '+triple(base)+'.')+
+      section('The role of the base chamber',
+      'Choosing a chamber gives us three reference elements, one of each type. Because these are pairwise incident, every symmetry takes each pair to an incident pair. Incidence transitivity means that every incident pair of the same two types arises in this way.'),
+    ()=>section('The incidence graph',
+      'Draw a node for each element of the geometry and colour it according to its type. Two nodes are adjacent exactly when their elements have different types and are incident. This retains all the information needed to reconstruct the geometry.',
+      '<table><thead><tr><th>Types</th><th>Incidences</th></tr></thead><tbody><tr><td>Vertex and edge</td><td>12 edges × 2 ends</td></tr><tr><td>Edge and face</td><td>12 edges × 2 faces</td></tr><tr><td>Vertex and face</td><td>6 faces × 4 corners</td></tr></tbody></table>',
+      'The 12 blue nodes correspond to the 12 edges of the cube. The graph itself has 72 edges, one for each incident pair.')+
+      section('Chambers in the graph',
+      'An incident triple gives a triangle. Conversely, every triangle has three distinct colours, so it represents a chamber. Each of the six square faces splits into eight such triangles, for a total of 48.',
+      'To draw the incidence graph in the plane, choose one triangle as the exterior region. It is still a chamber. In Chambers mode, select the region outside the large triangle to find it on the cube.'),
+    ()=>s.partNo===0?section('Why is the action strictly transitive?',
+      '<b>Existence.</b> At the vertex of a chamber, order the three outgoing edges. Take the chamber edge first, the other edge of the chosen face second, and the edge leaving that face third. These give three perpendicular directions.',
+      'Do the same at the target chamber. There is a rigid motion matching the first ordered corner to the second, allowing a reflection if needed. It carries the whole cube onto itself.',
+      '<b>Uniqueness.</b> An automorphism fixing the base chamber fixes its vertex and each of these three edges. It therefore fixes the three neighbouring vertices. Each pair of neighbours has just one other common neighbour besides the base vertex. Those three further vertices are fixed too, and so is the last vertex. Edges and faces are determined by their vertices.',
+      'If two automorphisms take the base chamber to the same chamber, applying one followed by the inverse of the other fixes the base chamber. Thus the two automorphisms coincide. This proves that the 48 geometric symmetries exhaust the type-preserving automorphisms.')+
+      section('Why incidence transitivity follows',
+      'Every incident pair extends to a chamber. Extend both pairs, then use a symmetry carrying the first chamber to the second. Its action on the two chosen types is the required action on the pairs.'):
+      section('Representing an element by symmetries',
+      'Write '+math('v')+' for the base element '+obj(x)+' and '+math('p')+' for the target '+obj(y)+'. We want to retain just the image of '+math('v')+'. Two symmetries represent the same element if they agree at '+math('v')+', even if their actions elsewhere differ.',
+      'The set corresponding to '+math('v')+' itself is '+math('H = Stab<sub>G</sub>(v)')+'. It contains the identity and is closed under products and inverses, since these operations preserve the condition of fixing '+math('v')+'.')+
       section('Why a left coset?',
-      'We compose from right to left. Every '+math('h ∈ H')+' fixes '+math('x')+', so '+math('(gh)(x) = g(h(x)) = y')+'. Conversely, if '+math('a(x) = y')+', then '+math('g<sup>−1</sup>a')+' fixes '+math('x')+'. Hence '+math('a ∈ gH')+'. We have proved',
-      eq('{ a ∈ G ∣ a(x) = y } = gH.'),
-      'This set depends only on the target. Replacing '+math('g')+' by another representative '+math('gh')+' gives the same set. The stabilizer itself is the coset of the base object.')+
-      section('Repeat for all three types',
-      'For this cube the stabilizers have orders 6, 4 and 8. Their left cosets partition the 48 symmetries in three ways, into 8 vertices, 12 edges and 6 faces. Each target occurs because the action is transitive on its type.',
-      'For each type, the map '+math('gH ↦ g(x)')+' is bijective. Under a symmetry '+math('a')+', the coset becomes '+math('agH')+' and the object becomes '+math('a(g(x))')+'. Thus the correspondence also respects the action.'),
-    ()=>section('Reconstruct the geometry',
-      'Fix an incident base triple '+math('(x,e,F)')+'. Form three families of <b>typed left cosets</b> of their stabilizers. Declare two cosets of different types incident if they have a common group element.',
-      'For a vertex '+math('y = g(x)')+' and an edge '+math('e′ = h(e)')+', the test is',
-      eq('gH<sub>x</sub> ∩ hH<sub>e</sub> ≠ ∅.'))+
-      section('Both directions matter',
-      '<b>A common symmetry implies incidence.</b> Any member of the intersection simultaneously sends '+math('x')+' to '+math('y')+' and '+math('e')+' to '+math('e′')+'. Since '+math('x')+' lies on '+math('e')+', a symmetry sends it to a vertex on the image edge.',
-      '<b>Incidence implies a common symmetry.</b> Suppose '+math('y')+' lies on '+math('e′')+'. Transitivity on incident vertex–edge pairs gives one symmetry sending the base pair to this pair. It belongs to both cosets. The identical argument applies to the two other pairs of types.')+
-      section('What transitivity is needed?',
-      'We need transitivity on objects of each type and on incident pairs of each fixed pair of types. Flag transitivity means any two flags of the same types can be carried to each other, so it suffices. Transitivity on each type alone does not guarantee that an incident pair can be reached simultaneously.',
-      'The 24 rotations still reach every incident pair. Each pair has two completions, whose unique symmetries have opposite orientations. Exactly one is a rotation. The graph remains the same, although the rotations have two chamber orbits. Three cosets may then meet pairwise without sharing a single rotation.'),
+      'Choose '+math('a ∈ G')+' with '+math('a(v) = p')+'. We compose from right to left. Every '+math('h ∈ H')+' fixes '+math('v')+', so '+math('(ah)(v) = a(h(v)) = p')+'. Conversely, if '+math('g(v) = p')+', then '+math('a<sup>−1</sup>g')+' fixes '+math('v')+'. Hence '+math('g ∈ aH')+'. Together these give',
+      eq('C(p) = { g ∈ G ∣ g(v) = p } = aH.'),
+      'This set depends only on the target. Replacing '+math('a')+' by another representative '+math('ah')+' gives the same set.')+
+      section('The three families of cosets',
+      'Every element is reached by transitivity on its type. Distinct targets of the same type give disjoint cosets, since a symmetry sends the base element to just one target. The map '+math('aH ↦ a(v)')+' is therefore a bijection.',
+      '<table><thead><tr><th>Type</th><th>Cosets</th><th>Size of each coset</th></tr></thead><tbody><tr><td>Vertex</td><td>8</td><td>6</td></tr><tr><td>Edge</td><td>12</td><td>4</td></tr><tr><td>Face</td><td>6</td><td>8</td></tr></tbody></table>',
+      'Under a symmetry '+math('t')+', the coset becomes '+math('taH')+' and the element becomes '+math('t(a(v))')+'. Thus the correspondence also respects the group action.'),
+    ()=>section('The incidence criterion',
+      'Choose two different types. For instance, take the base vertex '+obj(base[0])+' and the base edge '+obj(base[1])+', and denote them by '+math('v')+' and '+math('e')+'. For a target vertex '+math('p')+' and a target edge '+math('d')+' we have',
+      eq('C(p) = { g ∈ G ∣ g(v) = p },'),
+      eq('C(d) = { g ∈ G ∣ g(e) = d }.'),
+      'We claim that '+math('p')+' lies on '+math('d')+' exactly when '+math('C(p) ∩ C(d) ≠ ∅')+'.')+
+      section('From intersection to incidence',
+      'Take '+math('t ∈ C(p) ∩ C(d)')+'. The same automorphism satisfies '+math('t(v) = p')+' and '+math('t(e) = d')+'. Since '+math('v')+' lies on '+math('e')+', its image '+math('p')+' lies on the image edge '+math('d')+'. This direction uses only preservation of incidence.')+
+      section('From incidence to intersection',
+      'Suppose '+math('p')+' lies on '+math('d')+'. By <b>incidence transitivity</b> there is a single '+math('t ∈ G')+' taking the incident pair '+math('(v, e)')+' to '+math('(p, d)')+'. Then '+math('t')+' belongs to both cosets. The identical argument applies to every other pair of types.')+
+      section('The general construction',
+      'Choose one base chamber, and take as elements the left cosets of the stabilizers of its elements, keeping their types. Transitivity on each type identifies these cosets with all the original elements. Transitivity on incident pairs of each pair of types gives precisely the original incidence relation. This is an isomorphism of incidence geometries.',
+      'Flag transitivity suffices, since incident pairs are flags. For the cube even the 24 rotations reach every incident pair. Each pair has two completions, whose unique symmetries have opposite orientations. Only one is a rotation. Three cosets in the rotation group may therefore intersect pairwise without sharing a common element.'),
     ()=>section('Chambers containing one object',
       'Identify a chamber with the unique symmetry '+math('g')+' sending '+math('C₀')+' to it. The chambers containing '+obj(y)+' are exactly the symmetries sending '+obj(x)+' to '+obj(y)+'. This is the same left coset as before.',
       'Delete all links of type '+(t+1)+'. Every surviving path fixes the '+noun[t]+'. Conversely, you can get between any two chambers containing that '+noun[t]+' using only the two remaining moves. On the cube they form a single cycle.')+
@@ -571,17 +633,21 @@ function proof(n=s.step){
 }
 function inspect(g){
   const f=Q[g],a=Q[image(g)].a;
+  const early=s.step===2&&!s.partNo;
+  const name=early?'<i>g</i>':sgn(g);
+  const detail=s.step===2||s.step===3?CubeMotion.describe(g):null;
   const mini=(c,pre)=>'<svg viewBox="0 0 800 680" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+
-    paint({...s,c,step:0,partNo:1,flat:false,linksOn:false,labels:false},[...aimAt(c),1],0,pre)+'</svg>';
+    paint({...s,c,step:0,partNo:1,flat:false,linksOn:false,labels:false,motion:detail&&pre==='img-'?g:null},detail&&pre==='img-'?CubeMotion.aim(g,c):[...aimAt(c),1],0,pre)+'</svg>';
   const xyz=O[f.a[0]].p.map((sign,i)=>(sign<0?'−':'')+'XYZ'[f.axes.indexOf(i)]).join(', ');
   const required=s.step===3?chosen():[];
   const table=types.map(t=>'<tr><td>'+obj(B()[t])+'</td><td>→</td><td>'+obj(a[t])+'</td>'+
     (required.length?'<td>'+(s.types.includes(t)?obj(s.pick[t])+(a[t]===s.pick[t]?' ✓':' ✕'):'—')+'</td>':'')+'</tr>').join('');
-  modal('Symmetry '+(g+1)+(g===0?' · Identity':f.det>0?' · Rotation':' · Reverses orientation'),
+  modal(detail?((early?'g':'Symmetry '+(g+1))+' · '+detail.title):'Symmetry '+(g+1)+(g===0?' · Identity':f.det>0?' · Rotation':' · Reverses orientation'),
    '<div class="diagramrow"><div>'+mini(s.b,'ref-')+'Base chamber</div><div>'+mini(image(g),'img-')+'Image chamber</div></div>'+
    note('Each view is turned towards its marked triangle. Compare the labels to follow the symmetry.')+
    '<table><thead><tr><th>Base</th><th></th><th>Image</th>'+(required.length?'<th>Target</th>':'')+'</tr></thead><tbody>'+table+'</tbody></table>'+
-   section('The actual transformation',eq(sgn(g)+'(X, Y, Z) = ('+xyz+')'),
+   (detail?note(detail.detail):'')+
+   section('The actual transformation',eq(name+'(X, Y, Z) = ('+xyz+')'),
     'Take the centre as the origin and use vertices (±1, ±1, ±1). This symmetry sends '+obj(0)+' at (1, 1, 1) to '+obj(f.a[0])+' at ('+O[f.a[0]].p.join(', ')+').')+
    (s.step===3?'':btn('take '+g,'Select this image chamber','primary whole')));
 }
@@ -594,12 +660,16 @@ function act(cmd){
   stop();
   if(playing)update();
   if(action==='proof'){proof();return}
-  if(action==='proof48'){proof(0);return}
+  if(action==='proof48'){proof(2);return}
   if(action==='inspect'){inspect(i);return}
   if(action==='view'){setDrawing(!s.flat);reveal(false);return}
   if(action==='labels'||action==='links'){
     if(action==='links')s.linksOn=!s.linksOn;else s.labels=!s.labels;
     controls();draw();return
+  }
+  if(action==='mode'){
+    s.showChamber=!!i;s.local=false;
+    update(true);reveal(false);return
   }
   if(action==='local')s.local=!s.local;
   if(action==='neighbour')selectChamber(moves[s.b][i]);
@@ -632,7 +702,7 @@ function act(cmd){
       s.c=closest(ids);if(!ids.includes(focus()))s.t=O[ids[0]].t;
     }
   }
-  if(action==='move')move(i);
+  if(action==='move'){if(s.step===1){s.showChamber=true;s.local=false}move(i)}
   if(action==='sym'){
     if($('dialog').open)$('dialog').close();
     if(s.step===3&&!matches().includes(i)){inspect(i);return}
@@ -686,7 +756,7 @@ $('restart').onclick=()=>{
 $('flat').onclick=()=>{if(!s.flat)act('view')};
 $('solid').onclick=()=>{if(s.flat)act('view')};
 $('find').onclick=()=>{stop();update();reveal(true)};
-$('home').onclick=()=>{stop();update();tween([34,24,1])};
+$('home').onclick=()=>{stop();update();if(s.step===2)reveal(true);else tween([34,24,1])};
 $('spin').onclick=()=>{pauseWalk();update();setSpin(!spin)};
 function zoom(f){
   stop();anim=null;blend=0;cam[2]=clamp(cam[2]*f,.66,1.55);update();
@@ -709,12 +779,12 @@ function actionAt(e){
 function cursorText(cmd){
   const [key,v]=cmd.split(' '),i=+v;
   if(key==='object'){
-    if(s.step<2)return fullName(i);
+    if(s.step<2||s.step===2&&s.partNo<2)return fullName(i);
     if(s.step===3&&s.cosetGraph)return 'C('+tag(i)+') = {'+coset(i).map(n=>n+1).join(', ')+'}';
     return fullName(i)+' · '+coset(i).length+' '+(s.step===3&&s.rot?'rotations':'symmetries');
   }
   if(key==='link')return v.split('-').map(n=>tag(+n)).join(' and ')+' are incident';
-  return 'Chamber '+(symmetry(i)+1)+' · '+Q[i].a.map(tag).join(' · ');
+  return 'Chamber '+(s.step<=2?'':symmetry(i)+1+' · ')+Q[i].a.map(tag).join(' · ');
 }
 svg.onpointerdown=e=>{
   if(e.button||drag||s.flat)return;
@@ -747,6 +817,10 @@ svg.onclick=e=>{
   if(!s.flat&&e.detail!==0)return;
   const cmd=actionAt(e);if(cmd)act(cmd);
 };
+const graph=$('graph');
+graph.onclick=e=>{const cmd=actionAt(e);if(cmd)act(cmd)};
+graph.onpointermove=svg.onpointermove;
+graph.onpointerleave=svg.onpointerleave;
 svg.addEventListener('wheel',e=>{
   if(s.flat||e.ctrlKey)return;
   e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-150,150)*.0014));

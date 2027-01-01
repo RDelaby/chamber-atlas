@@ -8,10 +8,11 @@
 <meta name="description" content="Rotate a cube, build its incidence graph and recover the same geometry from cosets. Walk the chamber graph to see the stabilizers.">
 <link rel="preload" href="../dm.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="../atlas.css?v=f971f47178">
-<link rel="stylesheet" href="./page.css">
+<link rel="stylesheet" href="./page.css?v=ebeb4b6bb6">
 <script defer src="./cube.js"></script>
-<script defer src="./drawing.js"></script>
-<script defer src="./app.js?v=16baf3133c"></script>
+<script defer src="./drawing.js?v=42b08c2071"></script>
+<script defer src="./motions.js?v=ff61fc31c8"></script>
+<script defer src="./app.js?v=937963ae91"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -50,10 +51,21 @@
     <button id="solid"><svg class="icon"><use href="#cube"/></svg>On cube</button>
     <button id="flat"><svg class="icon"><use href="#net"/></svg>Flat graph</button>
    </div>
+   <div id="selection" class="switch" role="group" aria-label="Select in both drawings" hidden>
+    <button id="elementsMode" data-do="mode 0">Elements</button>
+    <button id="chambersMode" data-do="mode 1" aria-label="Select chambers">Chambers</button>
+   </div>
+   <div id="motionTitle" hidden></div>
    <div id="layers"></div>
   </div>
   <div id="viewport">
+   <div id="model"><div id="cubeCaption" class="drawing-title" hidden>Cube</div>
    <svg id="figure" viewBox="0 0 800 680" stroke-linejoin="round" stroke-linecap="round" tabindex="0" role="group" aria-label="Rotate with arrow keys. Select an object or use the controls in the lesson."></svg>
+   </div>
+   <div id="diagram" hidden>
+    <div class="drawing-title">Incidence graph</div>
+    <svg id="graph" viewBox="0 0 800 680" stroke-linejoin="round" stroke-linecap="round" role="group" aria-label="Incidence graph of the cube. Use the lesson controls to select an element or a chamber."></svg>
+   </div>
    <div id="hover" hidden></div>
   </div>
   <div id="legend"></div>

@@ -237,3 +237,65 @@ td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #d5dff0}
 @media(max-width:1050px){#scene .bar{gap:4px;justify-content:space-between}#layers{gap:4px}.switch{padding:3px}}
 @media(max-width:450px){.indexes button{font-size:15px}.typecards button{font-size:13px}.chips button{font-size:12px;padding:6px;min-width:0}#lesson .mini{font-size:12px}.tabs button{white-space:normal}}
 @media(max-width:360px){.bar .switch button{padding:5px}.bar #layers button{padding:4px}.typecards button{font-size:12px}.toptools #theory span{display:none}#legend{gap:7px;font-size:11px}.actions button{font-size:12px}#advance{padding:6px 9px}#info{padding-inline:5px}}
+
+/* The two drawings share one selection, with separate element and chamber modes. */
+#model{position:absolute;inset:0}
+#scene.paired{padding-inline:clamp(12px,1.3vw,24px)}
+.paired #viewport{display:grid;grid-template-columns:44% 56%;align-items:center;gap:0}
+.paired #model,#diagram{position:relative;inset:auto;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+.paired #figure,#graph{position:relative;inset:auto;width:100%;height:auto;max-height:calc(100% - 36px);aspect-ratio:800/680;user-select:none;flex-shrink:1}
+.paired #figure{transform:scale(1.02)}
+#graph{touch-action:pan-y;overflow:visible}
+#graph [role=button]{cursor:pointer}
+#graph [data-obj]:hover circle:first-of-type{stroke:#ad6500;stroke-width:4}
+#graph [data-link]:hover polyline:first-child{stroke:#914d03;stroke-width:5}
+#scene [data-flag] .pick-triangle:hover{fill-opacity:.36}
+.drawing-title{font-size:clamp(16px,1.34vw,21px);line-height:24px;font-weight:700;letter-spacing:-.03em;color:#223866;margin-bottom:12px}
+#scene.paired #hover{max-width:100%;white-space:normal;text-align:center;min-width:max-content}
+#scene.paired #legend{margin-top:12px}
+.target-choice{margin-top:14px}
+#lesson .block+.typecards{margin-top:14px}
+#motionTitle{font-size:16px;font-weight:700;letter-spacing:-.016em;padding:8px 13px;border-radius:10px;background:#fffefeee;color:#402981;border:1px solid #c8c0e0}
+#motionTitle .math{color:inherit}
+#scene.motion #layers{margin-left:auto}
+.presets button[aria-pressed=true]{background:#e8e4ff;color:#402482;border-color:#8574bf}
+.mapping{display:grid;grid-template-columns:minmax(max-content,1fr) repeat(3,minmax(0, .62fr));gap:7px;align-items:center}
+.mapping-label{font-size:14px;font-weight:600;white-space:nowrap;color:#35496a}
+.mapping .chip{min-width:0;padding:5px 2px}
+.mapping sub{align-self:center;transform:translateY(.32em)}
+.mapping-label sub{display:inline}
+#content .geometry-figure{display:block;width:min(335px,94%);margin:10px auto}
+#app #selection button{padding-inline:14px}
+#lesson .callout h3+.eq{margin-top:5px}
+@media(min-width:1051px) and (max-width:1400px){nav button{padding-inline:7px}#theory span{display:none}}
+@media(min-width:801px) and (max-width:1130px) and (min-height:685px){
+ .paired #viewport{grid-template-columns:100%;grid-template-rows:42% 58%}
+ .drawing-title{font-size:15px;line-height:20px;margin-bottom:3px}
+ .paired #figure,#graph{max-height:calc(100% - 24px)}
+}
+@media(min-width:801px) and (max-width:960px){
+ .paired #cue{max-width:43%;line-height:1.3}
+ #motionTitle{font-size:14px}
+ nav button{gap:4px;padding-inline:3px;font-size:13px}
+}
+@media(max-width:800px){
+ #scene.paired{height:clamp(420px,68vw,556px)}
+ .drawing-title{font-size:16px;line-height:21px;margin-bottom:6px}
+ .paired #figure,#graph{max-height:calc(100% - 28px)}
+ #scene.paired #legend{margin-top:4px}
+}
+@media(max-width:665px){
+ #scene.paired{height:clamp(608px,168vw,742px)}
+ .paired #viewport{grid-template-columns:100%;grid-template-rows:43% 57%}
+ #motionTitle{font-size:14px;padding:7px 10px}
+ #app #selection button{padding-inline:10px}
+ .drawing-title{font-size:15px;line-height:19px}
+ #scene.paired #cue{max-width:45%}
+}
+@media(max-width:399px){
+ nav button{font-size:12px;gap:3px;white-space:normal}
+ .mapping-label{font-size:13px}
+ .mapping{gap:5px}
+ #motionTitle{font-size:13px;padding:6px 8px}
+ #lesson .eq{font-size:17px}
+}

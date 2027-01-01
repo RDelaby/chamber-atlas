@@ -47,8 +47,25 @@ const dot=([x,y],r,c,stroke='none',w=0,opt='')=>'<circle cx="'+x+'" cy="'+y+'" r
 const label=([x,y],txt,size,c='white')=>'<text x="'+x+'" y="'+(y+.34*size)+'" text-anchor="middle" fill="'+c+'" font-size="'+size+'" font-weight="700" pointer-events="none">'+txt+'</text>';
 const tag=i=>O[i].name.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
 const svgTag=i=>O[i].name[0]+'<tspan dy="4" font-size="13">'+O[i].number+'</tspan>';
+const pairTag=i=>O[i].name[0]+'<tspan dy="5" font-size="17">'+O[i].number+'</tspan>';
 const name=i=>['Vertex ','Edge ','Face '][O[i].t]+tag(i);
 const group=(key,id,title,body)=>'<g data-'+key+'="'+id+'" role="button" aria-label="'+title+'"><title>'+title+'</title>'+body+'</g>';
+const chamberName=i=>'Chamber '+Q[i].a.map(tag).join(' · ');
+// The outer face has the same three vertices as the boundary of the drawing.
+const outsideId=Q.find(f=>f.a[0]===6&&f.a[1]===14&&f.a[2]===25).id;
+function outsideRegion(tri,fill,opt=''){
+  return '<path d="M0 0H800V680H0Z M'+pts(tri)+'Z" fill-rule="evenodd" fill="'+fill+'" '+opt+'/>';
+}
+// Keep targets above all lettering. Even small triangular faces then have
+// their entire area available, including the region outside the boundary.
+function chamberTargets(P,flat,visible){
+  const opt='class="pick-triangle" pointer-events="fill" fill-opacity="0"';
+  return Q.filter(f=>visible(f.id)).map(f=>{
+    const tri=f.a.map(i=>P[i]),outside=flat&&f.id===outsideId;
+    const hit=outside?outsideRegion(tri,gold,opt):poly(tri,gold,0,'none',opt);
+    return group('flag',f.id,(outside?'Outer face · ':'')+chamberName(f.id),hit);
+  }).join('');
+}
 function defs(prefix){
   const grad=(id,a,b)=>'<linearGradient id="'+prefix+id+'" x1="0%" y1="0%" x2="78%" y2="100%"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>';
   return '<defs>'+grad('top','#f6fbff','#c6e4ff')+grad('front','#e9edff','#b1caf5')+
@@ -60,11 +77,12 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
   const {step,c,b,cut,labels,local,linksOn}=s;
   const view3=view(...cam), dual=step>=4;
   const flat=blend>=1, onsurface=blend===0;
-  const showLines=linksOn||blend>0;
+  const paired=step===1,cells=paired&&s.showChamber,neighbourhood=paired&&!cells&&(s.partNo===1||local);
+  const showLines=paired?flat||cells:linksOn||blend>0;
   const P=O.map((o,i)=>pair(view3.project(o.p),planar[i],dual?0:blend));
   const M=centres.map((a,i)=>pair(view3.project(a),chamberPoints[i],blend));
   const target=Q[c].a, focus=target[s.t], ids=s.pick;
-  const intro=step===0&&s.partNo===0,nodesOnly=step===1&&s.partNo===0;
+  const intro=step===0&&s.partNo===0,nodesOnly=paired&&!cells;
   const cosets=step===3&&s.cosetGraph&&!s.expanded;
   const selected=step===3?s.types.map(t=>ids[t]):intro||nodesOnly||step===2&&s.partNo>0?[focus]:target;
   const fixed=dual&&cut>=0, part=new Set(s.part||[]);
@@ -80,12 +98,13 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
       const o=O[id],vs=o.vs.map(v=>P[v]);
       const fill=selected.includes(id)&&!dual?'mint':o.p[1]>0?'top':o.p[0]!==0?'side':'front';
       const face=poly(vs,url(fill),3,'#334d77');
-      img+=dual?face:group('obj',id,name(id),face);
+      img+=dual||cells?face:group('obj',id,name(id),face);
     }
     if(!dual){
       for(const e of edges)if(has(e.id)){
         const end=e.vs.map(i=>P[i]),active=selected.includes(e.id);
-        img+=group('obj',e.id,name(e.id),line(end,active?col[1]:ink,active?9:3.3)+line(end,ink,22,'stroke-opacity="0"'));
+        const segment=line(end,active?col[1]:ink,active?9:3.3);
+        img+=cells?segment:group('obj',e.id,name(e.id),segment+line(end,ink,paired?30:22,'stroke-opacity="0"'));
       }
     }
     img+='</g>';
@@ -94,46 +113,61 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
     // In the flattened graph the outside triangle is a chamber too.
     // Leave its interior transparent and mark its three links.
     const valid=!intro&&!nodesOnly&&(step!==3||s.types.every(t=>ids[t]===target[t]));
-    const tri=target.map(i=>P[i]),outside=target.includes(6)&&target.includes(25)&&target.includes(14);
+    const tri=target.map(i=>P[i]),outside=c===outsideId;
+    if(cells&&flat){
+      if(outside)img+=outsideRegion(tri,url('honey'),'opacity=".76"');
+      img+=label([115,54],'Outer chamber',22,outside?'#694400':'#405779');
+    }
     if(valid&&(showFace(target[2])||blend>0)&&!(outside&&flat)){
       const opacity=(step===2||step===3&&s.types.length===2?.48:1)*(outside?1-blend:1);
-      img+=group('flag',c,'Chamber '+chamberId(c),poly(tri,url('honey'),3.5,'#885b13','opacity="'+opacity+'"'));
+      const triangle=poly(tri,url('honey'),3.5,'#885b13','opacity="'+opacity+'"');
+      img+=cells?triangle:group('flag',c,step<3?chamberName(c):'Chamber '+chamberId(c),triangle);
     }
     if(showLines){
       const normal=[],bright=[],lit=[];
       for(const [a,d] of (cosets?s.reconstructed:links)){
-        const selectedLink=selected.includes(a)&&selected.includes(d)&&(!local||step!==1||a===focus||d===focus);
+        const selectedLink=selected.includes(a)&&selected.includes(d);
         const row=[a,d].includes(focus);
         const visible=O[d].t===2?showFace(d):has(d);
         if(onsurface&&!visible)continue;
-        const ends=[P[a],P[d]],low=step===1&&local&&!row&&!selectedLink;
+        const emphasis=neighbourhood&&row;
+        const ends=[P[a],P[d]],low=neighbourhood&&local&&!row;
         const alpha=low?.12:visible?1:blend;
-        let color=selectedLink?'#66440e':row&&step===1?'#35468a':cosets?'#236865':'#49648d';
-        const thick=selectedLink?4.5:row&&step===1?4:2.4;
-        const body=(selectedLink?line(ends,gold,10):'')+line(ends,color,thick)+line(ends,ink,13,'stroke-opacity="0"');
-        const item=group('link',a+'-'+d,tag(a)+' and '+tag(d),'<g opacity="'+alpha+'">'+body+'</g>');
+        const color=selectedLink?'#66440e':emphasis?'#213c74':cosets?'#236865':'#49648d';
+        const thick=selectedLink?4.5:emphasis?6:paired?2.9:2.4;
+        const body=(selectedLink?line(ends,gold,10):'')+line(ends,color,thick);
+        const item=cells?body:group('link',a+'-'+d,tag(a)+' and '+tag(d),'<g opacity="'+alpha+'">'+body+line(ends,ink,13,'stroke-opacity="0"')+'</g>');
         (selectedLink?lit:row?bright:normal).push(item);
       }
       img+=[...normal,...bright,...lit].join('');
     }
     for(const o of O){
-      const i=o.id,sel=selected.includes(i),main=step===1&&i===focus||step===2&&sel;
+      const i=o.id,sel=selected.includes(i),main=nodesOnly&&i===focus||step===2&&sel;
       if(onsurface&&!has(i))continue;
       if(intro&&o.t!==s.t){
         if(!o.t)objects+=group('obj',i,name(i),dot(P[i],20,ink,'none',0,'fill-opacity="0"'));
         continue;
       }
-      const txt=labels||sel||flat,rr=cosets?25:txt?sel?24:20:intro?11:9;
-      const muted=local&&step===1&&i!==focus&&!root.Cube.incident(i,focus);
+      // Suppress a label on a foreshortened face if it would obscure a
+      // selected element or another label closer to the viewer.
+      const crowded=paired&&!flat&&!sel&&[...view3.visible].some(j=>j!==i&&
+        (selected.includes(j)||view3.depth(O[j].p)>view3.depth(o.p))&&
+        Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<54);
+      const txt=!crowded&&(labels||sel||flat);
+      const rr=paired?(txt?(cells?21:sel?26:23):8):cosets?25:txt?sel?24:20:intro?11:9;
+      const neighbour=neighbourhood&&root.Cube.incident(i,focus);
+      const muted=neighbourhood&&local&&!sel&&!neighbour;
       const alpha=(has(i)?1:blend)*(muted?.27:1);
       let body='';
-      if(sel)body+=dot(P[i],rr+5,main?gold:'#fff1b1',ink,main?2.8:1.9);
+      if(neighbour)body+=dot(P[i],rr+2.6,'white','#213c74',2.4);
+      if(sel)body+=dot(P[i],rr+(nodesOnly?7:5),main?gold:'#fff1b1',ink,main?2.8:1.9);
       body+=dot(P[i],rr,col[o.t],'white',2.8);
-      if(txt)body+=label(P[i],cosets?'C('+svgTag(i)+')':svgTag(i),cosets?o.number>=10?14:16:o.number>=10?18:20);
-      body+=dot(P[i],Math.max(19,rr+3),ink,'none',0,'fill-opacity="0"');
-      const item=group('obj',i,name(i),'<g opacity="'+alpha+'">'+body+'</g>');
+      if(txt)body+=label(P[i],paired?pairTag(i):cosets?'C('+svgTag(i)+')':svgTag(i),paired?o.number>=10?21:25:cosets?o.number>=10?14:16:o.number>=10?18:20);
+      if(!cells)body+=dot(P[i],Math.max(19,rr+3),ink,'none',0,'fill-opacity="0"');
+      const item=cells?body:group('obj',i,name(i),'<g opacity="'+alpha+'">'+body+'</g>');
       if(sel)over+=item;else objects+=item;
     }
+    if(cells)over+=chamberTargets(P,flat,isFront);
   }else{
     // At a fold, each half of a chamber link lies on its own cube face.
     if(!flat){
@@ -175,7 +209,8 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
       over+=dot(p,17,col[cut],'white',2.5)+label(p,svgTag(o),17);
     }
   }
-  return img+path+objects+over;
+  const motion=s.motion!=null&&!blend?root.CubeMotion.overlay(s.motion,cam):'';
+  return img+path+motion+objects+over;
 }
 root.CubeDrawing={paint,aimAt,view,tag,planar,chamberPoints};
 })(globalThis);
