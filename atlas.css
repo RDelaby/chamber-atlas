@@ -165,10 +165,12 @@
     background: var(--figure-sky);
     background-blend-mode: screen, normal;
   }
-  /* Solid surfaces need less backlighting than transparent drawings. */
+  /* Soften the entire sky, including its brightest stars and darkest corners.
+     The wash sits behind the canvas so the surface and graph keep their contrast. */
   #app:not(.flat) #scene:has(#canvas) {
-    background: radial-gradient(ellipse at 50% 46%, #81a8db, #3f6fab 32%, #0e3261 64%, #03142f),
+    background: radial-gradient(ellipse at 50% 46%, #edf7ffbd, #e1efffaa),
                 var(--sky-field);
+    background-blend-mode: normal;
   }
   #scene.paired, #scene.isflat, #app.flat #scene, [data-plane] #scene,
   .card #diagram > svg, .card #panel .picture, #view {
