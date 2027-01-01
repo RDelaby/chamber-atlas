@@ -1,4 +1,4 @@
-/* Atlas page colours and screen-only tints for neutral diagram faces. */
+/* Blue Hour. Keep the ink and mathematical colours on a light field. */
 @media screen {
   :root {
     color-scheme: light;
@@ -10,8 +10,9 @@
     --hover: #e4e9fc;
     --accent: #334784;
     --deep: #263662;
-    --sky: url("./media/daybreak.webp");
-    --panel-shadow: 0 2px 5px #344d8a09, 0 12px 32px -12px #33488030;
+    --sky: url("./media/blue-hour.webp");
+    --paper: linear-gradient(112deg, #f1f8fff2, #dceeffd9);
+    --panel-shadow: 0 2px 5px #102f5e0d, 0 12px 32px -12px #0e285239;
     background: #e7eefb;
   }
   body {
@@ -19,20 +20,20 @@
     color: var(--ink);
     isolation: isolate;
   }
-  /* A single, stationary image keeps the same scale on short and long pages. */
+  /* A fixed backdrop keeps the stars still when a diagram moves. */
   body::before {
     content: "";
     position: fixed;
     z-index: -1;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(#d3eaff29, #e1f1ff47 85%),
-                linear-gradient(120deg, #5499f84d, #66b2ff40 55%, #709ffe30),
-                var(--sky) center 28% / cover no-repeat;
-    background-blend-mode: normal, color, normal;
+    background:
+      linear-gradient(90deg, #1063a62a, #24549223 47%, #0c34757e),
+      linear-gradient(#5188c456, #3062a65e 25%, #1b53995e 44%, #10448170 60%, #0c48816b 72%, #12519049),
+      #29578e var(--sky) center / cover no-repeat;
   }
   header {
-    background: #f9fbffdd;
+    background: #eaf4fff2;
     border-color: #ffffffc9;
     box-shadow: 0 1px 0 #47549117;
   }
@@ -41,22 +42,32 @@
     outline-color: #354ba2;
   }
 
-  /* The gallery captions sit directly on the sky. */
   body > header nav { color: #334366; }
   body > header nav a:not(.studio):hover { color: var(--accent); }
-  .intro p, .caption p { color: #202f50; }
-  .intro h1 { color: #172241; }
-  .item .figure {
+
+  /* Only the homepage introductions and gallery captions sit directly on the sky. */
+  .intro, .gallery .caption {
+    color: #fff;
+    text-shadow: 0 1px 4px #0b295e85;
+  }
+  .intro p, .gallery .caption p { color: inherit; }
+  .gallery .item:is(:hover, :focus-visible) h2 { color: inherit; }
+  .gallery .mini { --red: #ff9390; --blue: #94d6ff; --green: #6ef9c7; }
+  #triangle-complex { border-top-color: #d7ebff66; }
+  .wrap > .cube-guide:focus-visible, .gallery .item:focus-visible,
+  .resources > .item:focus-visible { outline-color: white; }
+  .gallery .figure {
     border-radius: 16px;
-    background: radial-gradient(ellipse at 50% 45%, #ffffffed, #f8faffab 75%, #f3f5ff85);
+    background: radial-gradient(ellipse at 50% 45%, #f8fcff, #d7ecffbf);
     box-shadow: inset 0 0 0 1px #ffffffed, var(--panel-shadow);
   }
   .figure::before, #scene::before { content: none; }
   .gallery .item:is(:hover, :focus-visible) .figure {
     box-shadow: inset 0 0 0 1.5px #fff, 0 10px 28px #32497830;
   }
-  .gallery .item:is(:hover, :focus-visible) h2 { color: #233575; }
-  .film { background: #f8faffcf; border-color: white; }
+  #cosets .cube-guide, .resources > .item, .resources .citation { background: var(--paper); }
+  #cosets .cube-guide:hover, .resources > .item:hover { background: #f1f8fff7; }
+  .film { background: #f1f7fff0; border-color: white; }
   .film video { border-color: #fff; box-shadow: var(--panel-shadow); }
   header .studio, .film .action, .bar .dark, #app #play {
     background: linear-gradient(110deg, var(--deep), var(--accent));
@@ -67,13 +78,14 @@
     background: #3a5093;
   }
 
-  /* Use a quiet centre behind the 3D surfaces, labels and Fano diagrams. */
+  /* Keep the same sky around the open figures. A translucent light layer
+     behind the artwork preserves the original graph and chamber colours. */
   #scene {
-    background: radial-gradient(ellipse, #fcfdffdf 0%, #fbfcff9c 48%, #f6f8ff0a 85%);
+    background: radial-gradient(ellipse at 50% 47%, #f6fbfff5, #e1f0ffe0 50%, #cbe4ffb5);
   }
-  #scene :is(footer p, .legend, #footer) { color: #202f50; }
+  #scene :is(footer p, .legend, #footer, #cue), #app.flat #scene > #caption { color: #1d3358; }
   #app aside, #app #controls {
-    background: #fcfdfff2;
+    background: #f5f9fff5;
     border-color: #c6d1ed;
   }
   #app nav, #app #group, .card .seg, .card .tools {
@@ -85,7 +97,7 @@
   .card .seg [aria-pressed=true], #app [aria-pressed=true] .check {
     background: var(--deep);
   }
-  #scene .layers button[aria-pressed=false] {
+  #scene .layers button[aria-pressed=false], #scene .layers #autoLayer {
     background: #f6f8ffeb;
     border-color: #c6cfe5;
     color: #485779;
@@ -96,15 +108,15 @@
     border-color: #cbd4e9;
   }
 
-  /* Tree studio. Keep the alignment grid, with little texture under the tokens. */
-  .card {
-    background: #fcfdffec;
+  /* Both studios keep their alignment grid and a quiet drawing surface. */
+  .card.editor, .card.result {
+    background: linear-gradient(150deg, #fcfdfff7, #edf5fff0 60%, #f4f8fff2);
     box-shadow: var(--panel-shadow);
     border-color: white;
   }
   .card .board {
     background: radial-gradient(#7386af58 .8px, transparent 1px) center / 20px 20px,
-                linear-gradient(#f9fbffbc, #f9fbffbc),
+                linear-gradient(#f4f9ffec, #edf6ffe3),
                 var(--sky) left center / cover no-repeat;
     border-color: #c8d3ed;
   }
@@ -119,7 +131,6 @@
     border-color: var(--line);
   }
   nav[aria-label="Diagram options"] button[aria-pressed=true] { background: var(--deep); }
-  #view > svg > rect:first-child[width="1460"][height="900"] { fill-opacity: .83; }
 }
 
 @media screen and (orientation: portrait) {
@@ -129,34 +140,36 @@
 @media screen and (prefers-contrast: more), screen and (forced-colors: active) {
   :root { --sky: none; background: white; --sub: #192342; }
   body::before { display: none; }
-  .item .figure, .card, .card .board, #scene, #app aside, header {
+  .intro, .gallery .caption { color: var(--ink); text-shadow: none; }
+  .gallery .mini { --red: #bc302d; --blue: #125cb8; --green: #006f55; }
+  .wrap > .cube-guide:focus-visible, .gallery .item:focus-visible,
+  .resources > .item:focus-visible { outline-color: currentColor; }
+  .gallery .figure, .card.editor, .card.result, .card .board, #scene, #app aside, header,
+  #cosets .cube-guide, .resources > .item, .resources .citation, .film {
     background: white;
     box-shadow: none;
     border-color: currentColor;
   }
 }
 
-/* Soft ambient light behind the open figures. Leave labels, hover,
-   printing and high contrast to each diagram's original styles. */
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  #scene {
-    background: radial-gradient(ellipse at 51% 47%, #f5f9ffac, #e7f2ff54 57%, transparent 90%);
+  /* The 3D surfaces can take slightly more blue around their edges.
+     The flat drawings keep the brighter field for fine lines and labels. */
+  #app:not(.flat) #scene:has(#canvas) {
+    background: radial-gradient(ellipse at 50% 46%, #f2f9fff2, #dcecffd9 49%, #bcdcff9e);
   }
   #scene #shade {
     background: radial-gradient(ellipse, #293e8642, #6379be24 52%, transparent 71%);
   }
   #app aside {
-    background: linear-gradient(145deg, #f8fbffeb, #edf4ffdb 48%, #f4f3ffe6);
+    background: linear-gradient(145deg, #f9fcfffa, #ecf5fff3 48%, #f3f7fff5);
   }
   #app #controls, #nets {
-    background: linear-gradient(110deg, #f2f5ffe6, #ebf4ffce);
+    background: linear-gradient(110deg, #f5f9fff7, #e6f3fff2);
   }
   #view > svg > rect:first-child[width="1460"][height="900"] {
     fill: #f4f8ff;
-    fill-opacity: .68;
-  }
-  .card:has(#diagram) {
-    background: linear-gradient(160deg, #fbfcfff0, #eff6ffd9 50%, #faf8fff0);
+    fill-opacity: .92;
   }
   :where(#view polygon.touch[fill="#f3f6f7"]) { fill: #e7effe; }
   :where(#view polygon.touch[fill="white"]) { fill: #f1f4ff; }
