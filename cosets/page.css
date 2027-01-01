@@ -328,3 +328,17 @@ td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #d5dff0}
 .worked .actions button{padding-inline:3px}
 .worked .actions svg{width:16px}
 @media(max-width:425px){.worked .actions svg{display:none}.worked .actions button{font-size:12px}}
+.eq .witness{display:inline;min-height:0;font:inherit;color:#22478e;border:none;background:transparent;padding:2px 3px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.eq .witness:hover{background:#e2edff;color:#152e62}
+.guide-choice{display:flex;justify-content:center;margin:10px auto}
+#scene .bar{flex-wrap:wrap}
+@media(min-width:801px) and (max-width:1075px){
+ #scene:not(.isflat) .switch:not([hidden])+#selection[hidden]~#layers{margin-left:0}
+ #layers button{font-size:13px;padding:6px 8px}
+}
+@media(max-width:570px){
+ .motion .bar{gap:4px}
+ .motion #motionTitle{font-size:13px;padding:7px}
+ #app .motion #layers button{min-height:31px;padding:5px}
+ #app .motion #layers{gap:3px}
+}

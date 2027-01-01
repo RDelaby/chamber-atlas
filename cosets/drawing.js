@@ -279,7 +279,7 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
       over+=dot(p,17,col[cut],'white',2.5)+label(p,svgTag(o),17);
     }
   }
-  const motion=s.motion!=null&&!blend?root.CubeMotion.overlay(s.motion,cam):'';
+  const motion=s.showGuides!==false&&s.motion!=null&&!blend?root.CubeMotion.overlay(s.motion,cam):'';
   const reference=demo&&s.baseVisible?referenceTriangle(Q[b].a.map(i=>P[i]),b===c):'';
   const tokens=travellingNow?travelling(s,view3,s.progress,url):'';
   return img+path+motion+reference+objects+over+tokens;

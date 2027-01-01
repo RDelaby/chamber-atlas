@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const {objects:O,flags:Q,links,incident,moves,product,inverse,components}=Cube;
+const {objects:O,flags:Q,incident,moves,product,inverse,components}=Cube;
 const {tag,paint,view,aimAt}=CubeDrawing;
 const $=id=>document.getElementById(id);
 const types=[0,1,2],noun=['vertex','edge','face'],cap=['Vertex','Edge','Face'],plural=['vertices','edges','faces'];
@@ -14,6 +14,8 @@ const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>
 const btn=(action,text,cls='',attrs='')=>'<button data-do="'+action+'" class="'+cls+'" '+attrs+'>'+text+'</button>';
 const press=v=>'aria-pressed="'+!!v+'"';
 const tabs=(action,items,current)=>'<div class="tabs">'+items.map(([id,text])=>btn(action+' '+id,text,'',press(id===current))).join('')+'</div>';
+const layer=(act,name,pressed)=>btn(act,'<span class="tick">'+icon('check')+'</span>'+name,'',press(pressed));
+const guideSwitch=(action='guides')=>layer(action,'Planes &amp; axes',s.showGuides);
 const sgn=n=>'<i>g</i><sub>'+(n+1)+'</sub>';
 const gen=t=>'<i>r</i><sub>'+(t+1)+'</sub>';
 const sub=t=>'<i>H</i><sub>'+sym[t]+'</sub>';
@@ -22,7 +24,7 @@ const eq=v=>'<div class="eq">'+v+'</div>';
 const obj=(i,chip=false)=>'<span class="'+(chip?'chip':'paint')+' '+letters[O[i].t]+'">'+O[i].name[0]+'<sub>'+O[i].number+'</sub></span>';
 const fullName=i=>cap[O[i].t]+' '+tag(i);
 const triple=a=>a.map(i=>obj(i)).join(' · ');
-const seq=ids=>'{'+ids.map(sgn).join(', ')+'}';
+const seq=ids=>'{'+ids.map(i=>btn('sym '+i,sgn(i),'witness','aria-label="Show symmetry '+(i+1)+' on the cube" title="Show on the cube"')).join(', ')+'}';
 const row=(a,b)=>'<div class="row">'+a+b+'</div>';
 const block=(title,body)=>'<div class="block">'+(title?'<h3>'+title+'</h3>':'')+body+'</div>';
 const para=(v,cls='')=>'<p class="'+cls+'">'+v+'</p>';
@@ -32,7 +34,7 @@ const textbtn=(a,t)=>btn(a,t,'textbutton');
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 function initial(){
   return {step:0,partNo:0,expanded:false,cosetGraph:false,b:0,c:0,t:0,types:[0,1],pick:Q[0].a.slice(),rot:false,cut:-1,g:0,part:[],
-    flat:false,linksOn:false,labels:false,local:false,showChamber:false,baseVisible:true,history:[]};
+    flat:false,linksOn:false,labels:false,local:false,showChamber:false,baseVisible:true,showGuides:true,history:[]};
 }
 let s=initial(),timer=0,cam=[34,24,1],anim=null,frameId=0,blend=0,spin=false,last=0;
 const C=()=>Q[s.c].a,B=()=>Q[s.b].a;
@@ -139,7 +141,7 @@ function step(n,hash=true,p=0){
   const previous=s.step,oldUnit=s.partNo;
   if(previous===n&&p===oldUnit&&hash){update();return}
   s.step=n;s.partNo=p;s.expanded=false;s.local=false;s.cut=-1;s.history=[];
-  s.rot=false;s.linksOn=n>=3||n===1&&p===1;s.labels=n>0&&n<4;
+  s.rot=false;s.linksOn=n>=4||n===1&&p===1;s.labels=n>0&&n<4;
   s.cosetGraph=n===3&&p===2;
   if(n===1&&previous!==1)s.showChamber=false;
   if(n===2){
@@ -304,7 +306,7 @@ function intersections(){
     '<div class="indexes '+letters[t]+'">'+coset(s.pick[t]).map(g=>btn('sym '+g,sgn(g),(good.includes(g)?'current ':'')+(s.g===g?'picked':''),'title="'+idLabel(g)+'" aria-label="'+idLabel(g)+'"')).join('')+'</div></div>';
   if(!s.partNo)return head('Incidence as intersection','We have a coset for each of the 8 vertices, 12 edges and 6 faces. When should two of these 26 nodes be adjacent to recover the incidence graph of the cube?')+
     '<div class="stack target-choice">'+tabs('example',[['yes','Incident pair'],['no','Nonincident pair']],good.length?'yes':'no')+
-      note('Compare the two rows. A symmetry in both cosets appears in gold.')+'</div>'+
+      note('A symmetry in both cosets appears in gold. Select it to see its action on the cube.')+'</div>'+
     block('',s.types.map(filter).join(''))+
     box(eq(formula)+para(good.length?'The cosets intersect, so '+obj(a)+' and '+obj(d)+' are adjacent.':'The cosets are disjoint, so '+obj(a)+' and '+obj(d)+' are not adjacent.'),good.length>0);
   if(s.partNo===1)return head('Why the criterion works','Two nodes of different types are adjacent exactly when their cosets have a <b>nonempty intersection</b>.')+
@@ -316,12 +318,11 @@ function intersections(){
       para('If '+obj(a)+' and '+obj(d)+' are incident, <b>incidence transitivity</b> gives a single symmetry taking the base pair to them. It belongs to both cosets.'))+
     box(para(good.length?'For this pair, '+math(sgn(s.g))+' sends '+obj(u)+' to '+obj(a)+' and '+obj(v)+' to '+obj(d)+' simultaneously.':'Here the intersection is empty. If the elements were incident, the second implication would give a common symmetry.')+
       (good.length?textbtn('inspect '+s.g,'See both images together'):textbtn('example yes','Show an incident pair')),good.length>0);
-  const total=s.reconstructed.length,miss=links.filter(([i,j])=>!s.reconstructed.some(([a,b])=>a===i&&b===j)).length;
   return head('The coset geometry','Replace every element by its typed left coset. Join two nodes of different types when the cosets intersect. The resulting graph is the incidence graph of the <b>coset geometry</b>.')+
     block('The two incidence graphs',tabs('rebuild',[[0,'Cube elements'],[1,'Cosets']],+s.cosetGraph)+
       note(s.cosetGraph?'These edges are computed from coset intersections alone. Select an edge to see the intersection.':'These edges come from containment on the cube. Switch to cosets to compare the two graphs.')+
-      box('<h3>'+total+' edges · '+(miss+total-(links.length-miss))+' differences</h3>'+eq(formula)+
-      para('The map sending each element to its coset is a bijection on each type. It preserves incidence in both directions, so the two geometries are <b>isomorphic</b>.'))+
+      box('<h3>The same incidence graph</h3>'+eq(formula)+
+      para('Once we identify each element with its coset, the two graphs have exactly the same nodes and the same adjacencies. They describe the <b>same incidence geometry</b>.'))+
       textbtn('proof','Read the proof in both directions'))+
     block('Is flag transitivity necessary?',para('Incidence transitivity suffices. The 24 rotations can send each incident pair to every other pair of its types, although they have two orbits on chambers.')+btn('expand','Compare rotations and all symmetries','whole'));
 }
@@ -470,8 +471,9 @@ function controls(){
   $('camera').hidden=s.flat;
   $('layers').hidden=first;
   $('in').hidden=$('out').hidden=$('find').hidden=first;
-  const layer=(act,name,pressed)=>btn(act,'<span class="tick">'+icon('check')+'</span>'+name,'',press(pressed));
-  $('layers').innerHTML=s.flat?'':(s.step<=2?'':layer('links',dual?'Triangles':'Incidences',s.linksOn))+layer('labels',dual?'Numbers':'Labels',s.labels);
+  const guides=motion||s.step===3&&s.g!=null;
+  $('layers').innerHTML=s.flat?'':(guides?guideSwitch():'')+
+    (s.step<=2?'':layer('links',dual?'Triangles':'Incidences',s.linksOn))+layer('labels',dual?'Numbers':'Labels',s.labels);
   $('legend').classList.toggle('dual',dual);
   $('playback').hidden=!motion;
   if(motion){
@@ -483,6 +485,7 @@ function controls(){
   $('cue').innerHTML=first?icon('drag')+'Drag to rotate · Select an element':paired?(s.showChamber?'Choose a triangle in either drawing':'Select an element in either drawing'):s.flat?(dual?'Select a chamber · Keys 1–3 move':outside?'This chamber is the outer triangle.':'Select a node or an edge · 26 nodes and 72 edges'):
       icon('drag')+'Drag to rotate · F to find';
   if(s.step===3&&!s.flat&&!incidentSet(chosen()))$('cue').textContent='Use Flat graph to see both targets';
+  if(s.step===3&&!s.flat&&s.g!=null)$('cue').innerHTML=math(sgn(s.g))+' · '+CubeMotion.describe(s.g).title;
   $('hover').hidden=true;
 }
 // The chamber computation always uses the exact permutation. This clock only
@@ -557,6 +560,10 @@ function motionFrame(state,camera,flat,u,prefix){
   return '<g opacity="'+(1-k)+'">'+frame+'</g><g opacity="'+k+'">'+rest+'</g>';
 }
 function draw(){
+  if(s.step===3){
+    $('figure').innerHTML=paint({...s,motion:s.g},cam,blend);
+    return;
+  }
   if(s.step!==2){$('figure').innerHTML=paint(s,cam,blend);return}
   $('figure').innerHTML=motionFrame({...s,motion:s.g},cam,blend,flight?.u,'cube-');
   $('cue').innerHTML=flight?(s.labels?'Moving labels show their starting vertices.':'The gold triangle follows the symmetry.'):icon('drag')+'Drag to rotate · F to find';
@@ -595,8 +602,8 @@ function motionCamera(){
 }
 function reveal(force=false){
   if(s.flat)return;
-  if(s.step===2){
-    const [yaw,pitch,scale]=motionCamera();
+  if(s.step===2||s.step===3&&s.g!=null){
+    const [yaw,pitch,scale]=s.step===2?motionCamera():CubeMotion.aim(s.g,s.c);
     const diff=((yaw-cam[0])%360+540)%360-180;
     if(!blend&&Math.abs(diff)<.01&&Math.abs(pitch-cam[1])<.01&&Math.abs(scale-cam[2])<.001){
       anim=null;return;
@@ -781,6 +788,7 @@ function inspect(g){
     (required.length?'<td>'+(s.types.includes(t)?obj(s.pick[t])+(a[t]===s.pick[t]?' ✓':' ✕'):'—')+'</td>':'')+'</tr>').join('');
   modal(detail?((early?'g':'Symmetry '+(g+1))+' · '+detail.title):'Symmetry '+(g+1)+(g===0?' · Identity':f.det>0?' · Rotation':' · Reverses orientation'),
    '<div class="diagramrow"><div>'+mini(s.b,'ref-')+'Base chamber</div><div>'+mini(image(g),'img-')+'Image chamber</div></div>'+
+   (detail?'<div class="guide-choice">'+guideSwitch('guides '+g)+'</div>':'')+
    note('Each view is turned towards its marked triangle. Compare the labels to follow the symmetry.')+
    '<table><thead><tr><th>Base</th><th></th><th>Image</th>'+(required.length?'<th>Target</th>':'')+'</tr></thead><tbody>'+table+'</tbody></table>'+
    (detail?note(detail.detail):'')+
@@ -793,6 +801,16 @@ function act(cmd){
   if(action==='step'){step(i);return}
   if(action==='jump'){step(s.step,true,i);return}
   if(action==='walk'){setSpin(false);walk();return}
+  if(action==='guides'){
+    s.showGuides=!s.showGuides;
+    controls();draw();
+    if(value!==undefined){
+      const top=$('dialog').scrollTop;
+      inspect(i);
+      $('dialog').scrollTop=top;
+    }
+    return;
+  }
   if(action==='reference'){
     s.baseVisible=!s.baseVisible;
     controls();draw();return
@@ -817,13 +835,16 @@ function act(cmd){
   if(s.step===2)clearMotion();
   if(action==='local')s.local=!s.local;
   if(action==='neighbour')selectChamber(moves[s.b][i]);
-  if(action==='rebuild')s.cosetGraph=!!i;
+  if(action==='rebuild'){
+    s.cosetGraph=!!i;
+    if(!s.flat)setDrawing(true);
+  }
   if(action==='expand'){
     s.expanded=true;s.rot=true;s.types=types.slice();s.pick=Q[moves[s.b][0]].a.slice();syncTest();
     update(true);return;
   }
   if(action==='collapse'){
-    s.expanded=false;s.rot=false;s.types=[0,1];s.pick=C().slice();syncTest();update(true);return;
+    s.expanded=false;s.rot=false;s.types=[0,1];s.pick=C().slice();syncTest();update(true);setDrawing(true);return;
   }
   if(action==='matrix'){modal('The 48 symmetries',para('Colour marks the selected coset. Each number is one symmetry. Choose a number to see where it sends the base object.')+grid());return}
 
@@ -851,6 +872,7 @@ function act(cmd){
     if($('dialog').open)$('dialog').close();
     if(s.step===3&&!matches().includes(i)){inspect(i);return}
     s.g=i;s.c=image(i);
+    if(s.step===3)s.flat=false;
   }
   if(action==='take'){
     $('dialog').close();
