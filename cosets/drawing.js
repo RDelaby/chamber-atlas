@@ -137,7 +137,8 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
   const view3=view(...cam), dual=step>=4;
   const flat=blend>=1, onsurface=blend===0;
   const demo=step===2&&s.motion!=null&&onsurface;
-  const travellingNow=demo&&s.progress!=null;
+  const stabilizer=step===5;
+  const travellingNow=(demo||stabilizer&&onsurface)&&s.progress!=null;
   const orbit=step===3&&s.orbit;
   const paired=step===1,cells=!!orbit||paired&&s.showChamber,neighbourhood=paired&&!cells&&(s.partNo===1||local);
   const showLines=paired?flat||cells:linksOn||blend>0;
@@ -253,7 +254,7 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
     // At a fold, each half of a chamber link lies on its own cube face.
     if(!flat){
       for(const f of Q)if(isFront(f.id)){
-        const triangle=f.a.map(i=>P[i]),sel=f.id===c;
+        const triangle=f.a.map(i=>P[i]),sel=f.id===c&&!travellingNow;
         const fill=sel?url('honey'):fixed&&part.has(f.id)?'#fff2ad':'none';
         const body=poly(triangle,fill,linksOn?1.7:0,'#52668c','pointer-events="all" opacity="'+(1-blend)+'"');
         img+=step===5&&!part.has(f.id)?body:group('flag',f.id,'Chamber '+chamberId(f.id),body);
@@ -269,31 +270,35 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
         if(!isFront(i))p.shift();
         if(!isFront(j))p.pop();
       }
-      const alpha=(fixed&&!lit?.32:1)*(isFront(i)||isFront(j)?1:blend);
+      const alpha=(travellingNow?.14:fixed&&!lit?.32:1)*(isFront(i)||isFront(j)?1:blend);
       const sw=lit?7:4.7;
       path+='<g opacity="'+alpha+'">'+line(p,'#fff',sw+3)+line(p,col[t],sw)+'</g>';
     });
     for(const f of Q){
       const i=f.id,p=M[i],active=i===c,lit=part.has(i);
-      if(onsurface&&!isFront(i))continue;
+      if(travellingNow||onsurface&&!isFront(i))continue;
       // Avoid overprinting numbers on faces seen almost edge-on.
-      const numbered=flat||labels&&(active||!onsurface||view3.depth(O[f.a[2]].p)>.32);
+      const numbered=flat||labels&&(!stabilizer||lit)&&(active||!onsurface||view3.depth(O[f.a[2]].p)>.32);
       const rr=flat?19:numbered?14:active?11:7;
       const alpha=(fixed&&!lit?.58:1)*(isFront(i)?1:blend);
       let body=active?dot(p,rr+4,'white',ink,2.2):'';
+      if(stabilizer&&s.baseVisible&&i===b){
+        body+='<g data-base-node="" pointer-events="none">'+dot(p,rr+8,'none','white',6)+
+          dot(p,rr+8,'none',teal,4,'stroke-dasharray="7 5"')+'</g>';
+      }
       body+=dot(p,rr,active?gold:lit?'#fff4c2':ink,lit&&!active?ink:'white',2.5);
       if(numbered)body+=label(p,chamberId(i),flat?18:14,active||lit?ink:'white');
       const title='Chamber '+chamberId(i)+' · '+f.a.map(tag).join(' ');
       const item=step===5&&!lit?'<g opacity=".42">'+body+'</g>':group('flag',i,title,'<g opacity="'+alpha+'">'+body+'</g>');
       if(active)over+=item;else objects+=item;
     }
-    if(!flat&&fixed&&has(target[cut])){
+    if(!flat&&fixed&&has(target[cut])&&!(travellingNow&&cut===0)){
       const o=target[cut],p=P[o];
       over+=dot(p,17,col[cut],'white',2.5)+label(p,svgTag(o),17);
     }
   }
   const motion=s.showGuides!==false&&s.motion!=null&&!blend?root.CubeMotion.overlay(s.motion,cam):'';
-  const reference=demo&&s.baseVisible?referenceTriangle(Q[b].a.map(i=>P[i]),b===c):'';
+  const reference=(demo||stabilizer&&onsurface&&isFront(b))&&s.baseVisible?referenceTriangle(Q[b].a.map(i=>P[i]),b===c):'';
   const tokens=travellingNow?travelling(s,view3,s.progress,url):'';
   return img+path+motion+reference+objects+over+tokens;
 }

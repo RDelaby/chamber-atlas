@@ -305,6 +305,14 @@ td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #d5dff0}
 .base-key{gap:7px;min-height:32px;padding:4px 9px;font-size:inherit;color:#075c67;background:#e6fcfecc;border-color:#76b9c3}
 .base-key[aria-pressed=false]{background:#fafcffb8;border-color:#bac8de;color:var(--muted)}
 .base-key[aria-pressed=false] svg{opacity:.42}
+#legend .node-key.base{background:white;border:2px dashed #006574}
+#legend .node-key.image{background:#ffcf48;border:1px solid #865711}
+#legend .node-key{width:16px;height:16px}
+.moves .math{color:inherit}
+.moves [aria-pressed=true]{border-color:var(--type)}
+#lesson>.block+p{margin-top:14px}
+@media(max-width:910px){#chapters button{white-space:normal;text-wrap:balance;line-height:1.15;min-width:0}#chapters button span{display:none}}
+@media(max-width:460px){#advance{white-space:normal;text-wrap:balance}}
 .base-key[aria-pressed=false]::after{content:"off";font-size:.87em}
 #playback{align-self:center;display:flex;align-items:center;width:min(460px,100%);gap:14px;background:#ffffffd9;border:1px solid #c5d3ec;border-radius:12px;padding:5px 13px 5px 5px;box-shadow:0 3px 14px #2c416110;margin-bottom:5px}
 #playMotion{border:0;min-width:102px;min-height:34px;background:var(--nav);color:#fff;padding:6px 10px}
