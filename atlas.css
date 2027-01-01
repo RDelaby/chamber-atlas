@@ -178,3 +178,21 @@
     fill: #e9edff;
   }
 }
+
+/* Use the emblem as the compact home link when the controls need the room. */
+@media screen and (max-width:860px) {
+  #app header .brandLink h1 span, body[data-plane] header > a span { display:none }
+}
+@media screen and (max-width:740px) {
+  header .bar .brand span, header .bar .slash { display:none }
+}
+@media screen and (min-width:1051px) and (max-width:1179px) {
+  #app header:has(#chapters) { flex-wrap:wrap; padding:9px 18px; gap:8px }
+  #app header #chapters { order:3; flex:1 0 100%; justify-content:center }
+  #app header #chapters button { flex:1; white-space:normal; text-wrap:balance }
+}
+@media screen and (max-width:460px) {
+  #app header:has(#chapters) .brand { font-size:clamp(15px,4.4vw,19px); gap:5px }
+  #app header:has(#chapters) .brand svg { width:24px }
+  #app header:has(#chapters) #theory span { display:none }
+}

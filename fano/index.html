@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chamber Atlas · The Fano plane</title>
+<title>Groups and Geometry · The Fano plane</title>
 <meta name="theme-color" content="#eaf2ff">
 <link rel="stylesheet" href="../triangle.css?v=3">
-<link rel="stylesheet" href="../atlas.css?v=f971f47178" media="screen"></head>
+<link rel="stylesheet" href="../atlas.css?v=29783f1b6d" media="screen"></head>
 <body data-plane="fano"><div id="app">
 <header>
-<a href="../index.html#triangle-complex" aria-label="Chamber Atlas · Triangle complex"><svg aria-hidden="true" width="36" height="38" viewBox="0 0 36 38" fill="none" stroke="#152d48" stroke-width="2.2" stroke-linejoin="round"><path fill="#dcecfb" d="M18 2 33 11V28L18 36 3 28V11Z"/><path fill="#ffce50" d="M3 11 18 2 33 11 18 19Z"/><path d="M3 11 18 19 33 11M18 19V36M3 28 18 19 33 28"/><circle cx="18" cy="19" r="3" fill="white"/></svg><span>Chamber Atlas</span></a>
+<a href="../index.html#triangle-complex" aria-label="Groups and Geometry · Triangle complex"><svg aria-hidden="true" width="36" height="38" viewBox="0 0 36 38" fill="none" stroke="#152d48" stroke-width="2.2" stroke-linejoin="round"><path fill="#dcecfb" d="M18 2 33 11V28L18 36 3 28V11Z"/><path fill="#ffce50" d="M3 11 18 2 33 11 18 19Z"/><path d="M3 11 18 19 33 11M18 19V36M3 28 18 19 33 28"/><circle cx="18" cy="19" r="3" fill="white"/></svg><span>Groups and Geometry</span></a>
 <nav aria-label="View"><button id="all">Chambers</button><button id="local">Close-up</button><button id="plane">Fano plane</button></nav>
 <div class="extras"><button id="guide" title="Guide" aria-label="Guide"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M12 16.4v-5.3m0-3.5v.2" stroke-width="2.4"/></svg><span>Guide</span></button><button id="reset" title="Reset" aria-label="Reset"><svg class="ico" viewBox="0 0 24 24"><path d="M3.6 10a8.6 8.6 0 1 1 1.3 7.6M3.4 4.6V10H9"/></svg><span>Reset</span></button></div>
 </header>
@@ -32,13 +32,13 @@
 <button id="dual" title="Dualise the flags and exchange types B and C (D)" aria-keyshortcuts="D"><span>Duality <kbd>D</kbd></span><span class="target" id="dualTarget"></span></button>
 </div></section>
 </aside></main></div>
-<dialog id="help" aria-labelledby="heading"><div class="row"><h2 id="heading">Reading this atlas</h2><button id="close" aria-label="Close guide"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button></div>
+<dialog id="help" aria-labelledby="heading"><div class="row"><h2 id="heading">Reading the triangle complex</h2><button id="close" aria-label="Close guide"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button></div>
 <h3>The triangle complex Δ(PG(2, 2))</h3>
 <p>The Fano plane PG(2, 2) has seven points and seven lines. Its 21 point–line flags give the vertices of the triangle complex, with one copy of each flag for each of the three types A, B and C.</p>
 <h3>A chamber is an ordered triangle</h3>
 <p>Choose three non-collinear points (p, q, r) in the Fano plane. There are 7 choices for p, 6 for q and 4 for r. These 168 triples give all the chambers.</p>
 <p>The three objects are point–line flags. A is p on the line through p and q. B is q on the line through q and r. C is r on the line through r and p. For instance, 4 | 145 means point 4 on the line containing 1, 4 and 5.</p>
-<p>The atlas reads the flags along p → q → r → p. With this convention A, B and C correspond to types 0, 2 and 1 in <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=6" target="_blank" rel="noopener">Construction 1 (p. 383)</a>. For example, p lies on the line of C, while r lies off the line of A.</p>
+<p>The diagram follows the flags along p → q → r → p. With this convention A, B and C correspond to types 0, 2 and 1 in <a href="https://alco.centre-mersenne.org/item/10.5802/alco.482.pdf#page=6" target="_blank" rel="noopener">Construction 1 (p. 383)</a>. For example, p lies on the line of C, while r lies off the line of A.</p>
 <h3>From a tree to a group</h3>
 <p>Write each number as a three-bit vector. The third point on the line through x and y is their sum x ⊕ y, computed by binary XOR. For example, 1 ⊕ 4 = 5.</p>
 <p>The leaves start at (1, 2, 4). The three inner points are their pairwise sums and the centre is their total sum. A move swaps the endpoints of both edges of its colour. Move 1 adds r to p, move 2 adds p to q, and move 3 adds q to r. Each changes exactly one flag.</p>

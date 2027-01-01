@@ -1,4 +1,4 @@
-# Chamber Atlas
+# Groups and Geometry
 
 [**Open the interactive atlas**](https://rdelaby.github.io/chamber-atlas/)
 

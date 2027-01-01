@@ -342,7 +342,7 @@ $('loadfile').onchange=async e=>{
   const next=checked(saved.drawing.p,saved.drawing.e);
   choose('auto');apply(next);
   note('Drawing opened. All results are recomputed from its edges.')
- }catch{note('Choose a valid Chamber Atlas drawing or report. The current drawing is unchanged.',true)}
+ }catch{note('Choose a valid PR graph drawing or report. The current drawing is unchanged.',true)}
 };
 
 async function share(){
