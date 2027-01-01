@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From a cube to cosets · Chamber Atlas</title>
+<meta name="theme-color" content="#eaf2ff">
+<meta name="description" content="Rotate a cube, build its incidence graph and recover the same geometry from cosets. Walk the chamber graph to see the stabilizers.">
+<link rel="preload" href="../dm.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../atlas.css?v=f971f47178">
+<link rel="stylesheet" href="./page.css">
+<script defer src="./cube.js"></script>
+<script defer src="./drawing.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+<symbol id="net" viewBox="0 0 24 24"><path d="m12 4 9 15H3zM12 4v10m-9 5 9-5 9 5"/><g fill="currentColor"><circle cx="12" cy="4" r="1.5"/><circle cx="3" cy="19" r="1.5"/><circle cx="21" cy="19" r="1.5"/><circle cx="12" cy="14" r="1.5"/></g></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></symbol>
+<symbol id="drag" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="6.3" ry="9.8" transform="rotate(-27 12 12)"/><path d="M6 9c-9 4.5-2 10.6 9 6s5-9 1-8"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="3"/></symbol>
+</defs></svg>
+<div id="app">
+<header>
+ <a href="../index.html" class="brand" aria-label="Chamber Atlas home">
+  <svg width="34" height="37" viewBox="0 0 36 38" fill="none" stroke="#152d48" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+   <path fill="#dcecfb" d="M18 2 33 11V28L18 36 3 28V11Z"/><path fill="#ffce50" d="M3 11 18 2 33 11 18 19Z"/><path d="M3 11 18 19 33 11M18 19V36M3 28 18 19 33 28"/><circle cx="18" cy="19" r="3" fill="white"/>
+  </svg>Chamber Atlas
+ </a>
+ <nav id="chapters" aria-label="From a cube to cosets"></nav>
+ <div class="toptools">
+  <button id="restart" title="Start over" aria-label="Start over"><svg class="icon"><use href="#reset"/></svg></button>
+  <button id="theory" aria-label="Why it works" title="Why it works"><svg class="icon"><use href="#book"/></svg><span>Why it works</span></button>
+ </div>
+</header>
+<main>
+ <section id="scene" aria-label="Interactive cube and graphs">
+  <div class="bar">
+   <div class="switch" aria-label="Drawing">
+    <button id="solid"><svg class="icon"><use href="#cube"/></svg>On cube</button>
+    <button id="flat"><svg class="icon"><use href="#net"/></svg>Flat graph</button>
+   </div>
+   <div id="layers"></div>
+  </div>
+  <div id="viewport">
+   <svg id="figure" viewBox="0 0 800 680" stroke-linejoin="round" stroke-linecap="round" tabindex="0" role="group" aria-label="Rotate with arrow keys. Select an object or use the controls in the lesson."></svg>
+   <div id="hover" hidden></div>
+  </div>
+  <div id="legend"></div>
+  <div class="foot">
+   <div id="cue"></div>
+   <div class="tools" id="camera">
+    <button id="spin" aria-label="Spin" title="Spin"><svg class="icon"><use href="#play"/></svg></button>
+    <button id="out" aria-label="Zoom out" title="Zoom out"><svg class="icon"><use href="#minus"/></svg></button>
+    <button id="in" aria-label="Zoom in" title="Zoom in"><svg class="icon"><use href="#plus"/></svg></button>
+    <button id="find" aria-label="Find selection" title="Find selection (F)"><svg class="icon"><use href="#target"/></svg></button>
+    <button id="home" aria-label="Reset camera" title="Reset camera"><svg class="icon"><use href="#reset"/></svg></button>
+   </div>
+  </div>
+ </section>
+ <aside aria-label="Interactive lesson">
+  <div id="lesson"></div>
+  <div id="paging">
+   <button id="prev" aria-label="Previous step"><svg class="icon"><use href="#back"/></svg></button>
+   <button id="info"><svg class="icon"><use href="#book"/></svg>Explain</button>
+   <button id="advance"></button>
+  </div>
+ </aside>
+</main>
+</div>
+<dialog id="dialog" aria-labelledby="modalHeading">
+ <div class="dialogtop"><h2 id="modalHeading"></h2><button aria-label="Close dialog" id="dismiss"><svg class="icon"><use href="#close"/></svg></button></div>
+ <div id="content"></div>
+</dialog>
+<div id="announce" class="sr" role="status" aria-live="polite"></div>
+<noscript>Enable JavaScript to explore the cube and its symmetries.</noscript>
+</body></html>

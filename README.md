@@ -4,6 +4,14 @@
 
 Compare the [triangle complexes](https://rdelaby.github.io/chamber-atlas/#triangle-complex) of the Fano plane and the affine plane AG(2, 3). In the surface examples, each coloured graph gives three moves. Choose a surface, press **1**, **2** or **3**, and follow the numbered tokens and the gold chamber together.
 
+## [From a cube to cosets](https://rdelaby.github.io/chamber-atlas/cosets/index.html)
+
+Choose a base chamber on a rotating cube. [Build the incidence graph](https://rdelaby.github.io/chamber-atlas/cosets/index.html#incidence), [follow the left cosets](https://rdelaby.github.io/chamber-atlas/cosets/index.html#cosets), then [reconstruct its 72 links](https://rdelaby.github.io/chamber-atlas/cosets/index.html#intersections/2) from the intersections. The optional rotations comparison shows how a group can be transitive on incident pairs of each pair of types while having two orbits on chambers.
+
+[Delete one colour](https://rdelaby.github.io/chamber-atlas/cosets/index.html#chambers/2) to see the chamber sets for vertices, edges or faces. In [Stabilizers](https://rdelaby.github.io/chamber-atlas/cosets/index.html#stabilizers) walk the component of a base object with the two remaining generators. The full group acts strictly transitively on chambers. Symmetry numbers are fixed, with 1 the identity. Chamber number i means the image of the chosen base chamber under symmetry i.
+
+Run `node tests/cosets.cjs` to check the signed coordinate permutations, products, cosets, incidence, rotation subgroup and connected components.
+
 ## [Draw your own tree](https://rdelaby.github.io/chamber-atlas/studio/index.html)
 
 Start with **New tree**. Drag three edges from the central dot using Auto. The studio builds the 24 chambers on the torus. Extend one leaf with a new colour, then watch the surface calculation change. Use **Calculation** for the pair orders, object counts, Euler characteristic and orientation test. **Copy link** preserves the tree and selected chamber.
