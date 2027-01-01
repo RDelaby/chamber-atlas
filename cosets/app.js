@@ -292,7 +292,7 @@ function testLesson(){
   if(!s.expanded)return intersections();
   const ids=chosen(),good=matches(),tripleTest=ids.length===3,ok=incidentSet(ids),g=good.length?s.g:null;
   const formula=ids.map(i=>'C('+tag(i)+')').join(' ∩ ')+' = '+(good.length?seq(good):'∅');
-  const words=ids.map(i=>obj(B()[O[i].t])+' → '+obj(i)).join(' &nbsp; ');
+  const words=ids.map(i=>obj(B()[O[i].t])+' → '+obj(i)).join(', &nbsp; ');
   const verdict=!ok?'No common symmetry':tripleTest?(good.length?'One common symmetry':'A chamber with no common rotation'):'Incident · '+good.length+' common '+(s.rot?'rotation':'symmetries');
   const expl=!ok?'At least one pair is nonincident. A symmetry preserves incidence, so none can meet all the conditions.':
     !good.length?'All three pairs are incident. Each pair has a rotation, but the three rotations differ. Turn on all symmetries to find the missing witness.':
@@ -312,7 +312,7 @@ function testLesson(){
       (tripleTest&&ok?textbtn('other','Change just the vertex'):''),
       good.length>0)+grid()+
     note('Red, blue and green mark membership in the selected cosets. Gold marks their intersection. Select a number to inspect its three images.')+
-    (s.rot?note('Faded entries reverse orientation. Rotations still reach every incident pair, but only 24 of the 48 chambers.'):note('Each incident pair belongs to two chambers. Each gives a different symmetry in the intersection.'))+
+    note(s.rot?'Faded entries reverse orientation. Rotations still reach every incident pair, but only 24 of the 48 chambers.':tripleTest?'A chamber determines all three images. Strict transitivity gives exactly one symmetry sending the base chamber to it.':'Each incident pair belongs to two chambers. Each gives a different symmetry in the intersection.')+
     textbtn('proof','Why does this recover every incidence?')+'</div>';
 }
 function cycleOrder(){
@@ -341,7 +341,7 @@ function chamberLesson(){
     block('Remove one colour',
       tabs('cut',[[-1,'Keep all'],[0,'Red'],[1,'Blue'],[2,'Green']],t)+
       (t<0?box('<h3>Try removing red</h3>'+para('Red is the only move that changes the vertex. Which chambers can you still reach?')):
-      box('<h3>'+obj(o)+' is a '+word+'</h3>'+para('Removing '+colors[t]+' links leaves <b>'+parts[t].length+' components of '+cycle.length+' chambers</b>. Each component is one '+noun[t]+'. The highlighted one contains precisely the chambers through '+obj(o)+'.'),true)+
+      box('<h3>The '+word+' for '+obj(o)+'</h3>'+para('Removing '+colors[t]+' links leaves <b>'+parts[t].length+' components of '+cycle.length+' chambers</b>. Each component represents one '+noun[t]+'. The highlighted one contains precisely the chambers through '+obj(o)+'.'),true)+
       walkTools()+note('Select another component in the graph or choose another '+noun[t]+'. Compare it with the same chambers on the cube.')+
       choose([t],C())+btn('view',s.flat?'See these chambers on the cube':'Show the components','whole')))+
     block('Back to incidence',para('Two objects of different types are incident exactly when their sets of chambers overlap. In this example those sets are the same cosets we found earlier.'));
@@ -372,7 +372,7 @@ function stabLesson(){
 }
 function conclusion(t,i,j){
   const x=B()[t],ys=sets[t],n=stabilizer(t).length;
-  return head('Why the groups coincide','We have reached all '+n+' chambers containing the base '+noun[t]+' '+obj(x)+'. This proves the stabilizer formula.')+
+  return head('Why the groups coincide','The two moves connect all '+n+' chambers containing the base '+noun[t]+' '+obj(x)+'. Why does that give us the entire stabilizer?')+
     box(eq('Stab<sub>G</sub>('+tag(x)+') = ⟨'+gen(i)+', '+gen(j)+'⟩'),true)+
     block('Every word fixes '+obj(x),para('Each generator fixes '+obj(x)+', so any product of them belongs to the stabilizer.'))+
     block('Every symmetry fixing '+obj(x)+' is a word',para('If '+math('h')+' fixes '+obj(x)+', the chamber '+math('hC₀')+' still contains it. A path in the highlighted cycle reaches that chamber, giving a word '+math('w')+' in the two generators.')+
@@ -384,7 +384,11 @@ const pages=[cubeLesson,incidenceLesson,cosetLesson,testLesson,chamberLesson,sta
 function displayInfo(){
   const t=s.t;
   if(!s.step&&!s.partNo)return fullName(focus());
-  if(s.step===3)return chosen().map(tag).join(' and ')+'. '+matches().length+' common symmetries.';
+  if(s.step===3){
+    const n=matches().length;
+    const name=s.rot?(n===1?'rotation':'rotations'):(n===1?'symmetry':'symmetries');
+    return chosen().map(tag).join(' and ')+'. '+n+' common '+name+'.';
+  }
   const i=symmetry(s.c)+1;
   return 'Chamber '+i+', '+C().map(tag).join(', ')+'. '+(s.cut>=0?'Fixed '+tag(C()[s.cut])+'.':s.step===2?coset(focus()).length+' symmetries send '+tag(B()[t])+' to '+tag(focus())+'.':'');
 }
@@ -553,7 +557,8 @@ function proof(n=s.step){
       'This component argument requires that the chambers through an object be connected by moves preserving it. In general, flag transitivity by itself does not give that connectivity. Also, if the chamber stabilizer is nontrivial, chambers are cosets of that stabilizer instead of individual symmetries.'),
     ()=>section('Why strict transitivity on chambers?',
       'The cube is <b>thin</b>. Each incident pair has exactly two completions. A type-preserving automorphism fixing the base chamber must therefore fix its unique neighbour of each type.',
-      'The chamber graph is connected, so the argument propagates along every path. All chambers, hence all objects, are fixed. The action is free. The full group is also chamber-transitive, so it acts <b>strictly transitively on chambers</b>. Thinness and connectivity alone give freeness, while transitivity requires a separate argument.')+
+      'The chamber graph is connected, so the argument propagates along every path. All chambers, hence all objects, are fixed. The action is free. This gives <b>at most one</b> symmetry between two chambers.',
+      'To see that one always exists, order the three edges at the chosen vertex. Take the chamber edge first, the other edge in its face second and the edge leaving that face third. Match these three perpendicular directions to the corresponding ones at the target vertex. The resulting isometry carries the whole cube onto itself and sends one chamber to the other. Thus the full group acts <b>strictly transitively on chambers</b>.')+
       section('The three distinguished involutions',
       'For each type '+math('i')+', let '+math('rᵢ')+' be the unique symmetry sending the base chamber to its type-'+math('i')+' neighbour. It fixes the other two base objects and exchanges the two completions. Its square fixes the chamber and so is the identity.',
       'In our left action, the type-'+math('i')+' neighbour of '+math('gC₀')+' is '+math('g(rᵢC₀) = (grᵢ)C₀')+'. This is why the walk multiplies on the <b>right</b>. The symmetry exchanging these two chambers by left action is '+math('grᵢg<sup>−1</sup>')+'.')+
