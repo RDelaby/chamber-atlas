@@ -33,8 +33,8 @@ const box=(v,on=false)=>'<div class="callout'+(on?' gold':'')+'">'+v+'</div>';
 const textbtn=(a,t)=>btn(a,t,'textbutton');
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 function initial(){
-  return {step:0,partNo:0,expanded:false,cosetGraph:false,b:0,c:0,t:0,types:[0,1],pick:Q[0].a.slice(),rot:false,cut:-1,g:0,part:[],
-    flat:false,linksOn:false,labels:false,local:false,showChamber:false,baseVisible:true,showGuides:true,history:[]};
+  return {step:0,partNo:0,expanded:false,lab:false,cosetGraph:false,b:0,c:0,t:0,types:[0,1],pick:Q[0].a.slice(),rot:false,cut:-1,g:0,part:[],
+    flat:false,chambersFlat:false,chamberNumbers:true,linksOn:false,labels:false,local:false,showChamber:false,baseVisible:true,showGuides:true,history:[]};
 }
 let s=initial(),timer=0,cam=[34,24,1],anim=null,frameId=0,blend=0,spin=false,last=0;
 const C=()=>Q[s.c].a,B=()=>Q[s.b].a;
@@ -140,8 +140,8 @@ function step(n,hash=true,p=0){
   clearMotion();
   const previous=s.step,oldUnit=s.partNo;
   if(previous===n&&p===oldUnit&&hash){update();return}
-  s.step=n;s.partNo=p;s.expanded=false;s.local=false;s.cut=-1;s.history=[];
-  s.rot=false;s.linksOn=n>=4||n===1&&p===1;s.labels=n>0&&n<4;
+  s.step=n;s.partNo=p;s.expanded=false;s.lab=false;s.returnToGraph=null;s.local=false;s.cut=-1;s.history=[];
+  s.rot=false;s.linksOn=n>=4||n===1&&p===1;s.labels=n>=4?s.chamberNumbers:n>0;
   s.cosetGraph=n===3&&p===2;
   if(n===1&&previous!==1)s.showChamber=false;
   if(n===2){
@@ -170,14 +170,13 @@ function step(n,hash=true,p=0){
   const targetHash='#'+paths[n]+(p?'/'+(p+1):'');
   if(hash&&location.hash!==targetHash)location.hash=targetHash;
   if(previous===2&&n!==2)cam[2]=1;
-  let flat=n>=3;
-  if(n===4&&p===0)flat=false;
+  const flat=n>=4?s.chambersFlat:n===3;
   if(n===1)blend=0;
   s.flat=flat;
   if((n>=4)!==(previous>=4))blend=Number(flat);
   update(true);
   setDrawing(s.flat);
-  if(!s.flat)reveal(false);
+  if(!s.flat)reveal(n>=4);
   if(hash&&window.innerWidth<=800)window.scrollTo({top:0,behavior:'instant'});
 }
 function selector(t,id,caption=cap[t]){
@@ -253,9 +252,12 @@ function incidenceLesson(){
     box('<h3>72 edges of the incidence graph</h3>'+para('There are 24 vertex–edge, 24 vertex–face and 24 edge–face incidences. Our next aim is to recover all of them from the group.'));
 }
 // Identical grid columns keep corresponding elements aligned, even for e10–e12.
-function comparison(g,numbered){
+function chamberRows(label,ids){
   const oneRow=(label,ids)=>'<span class="mapping-label">'+label+'</span>'+ids.map(i=>obj(i,true)).join('');
-  return '<div class="mapping">'+oneRow('Base chamber',B())+oneRow('Image under '+math(numbered?sgn(g):'<i>g</i>'),Q[image(g)].a)+'</div>';
+  return '<div class="mapping">'+oneRow('Base chamber',B())+oneRow(label,ids)+'</div>';
+}
+function comparison(g,numbered){
+  return chamberRows('Image under '+math(numbered?sgn(g):'<i>g</i>'),Q[image(g)].a);
 }
 const stabName=x=>'Stab<sub>G</sub>('+tag(x)+')';
 function cosetLesson(){
@@ -324,34 +326,66 @@ function intersections(){
       box('<h3>The same incidence graph</h3>'+eq(formula)+
       para('Once we identify each element with its coset, the two graphs have exactly the same nodes and the same adjacencies. They describe the <b>same incidence geometry</b>.'))+
       textbtn('proof','Read the proof in both directions'))+
-    block('Is flag transitivity necessary?',para('Incidence transitivity suffices. The 24 rotations can send each incident pair to every other pair of its types, although they have two orbits on chambers.')+btn('expand','Compare rotations and all symmetries','whole'));
+    block('Is flag transitivity necessary?',para('Incidence transitivity suffices. The 24 rotations can send each incident pair to every other pair of its types, although they have two orbits on chambers.')+textbtn('expand','Optional example · The two chamber orbits'));
+}
+const orbitPath='#intersections/orbits';
+const orbitHeading=()=>row('<span class="kicker">Optional example</span>',textbtn('collapse','← Coset geometry'));
+const groupTabs=()=>tabs('group',[[1,'24 rotations'],[0,'All 48 symmetries']],Number(s.rot));
+const intersectionName=ids=>ids.map(i=>'C('+tag(i)+')').join(' ∩ ');
+function orbitExample(){
+  const [v,e,f]=C(),g=s.g,adjacent=s.c===moves[s.b][0];
+  // Keep the entire target chamber selected while inspecting one of its sides.
+  const pairs=[[v,e],[v,f],[e,f]].map(pair=>{
+    const witnesses=transport(pair).map(h=>btn('inspect '+h,sgn(h),'witness','aria-label="Inspect symmetry '+(h+1)+' for '+pair.map(tag).join(' and ')+'"'));
+    return '<div class="eq">'+intersectionName(pair)+' = {'+witnesses.join(', ')+'}</div>';
+  }).join('');
+  const result=g===null?
+    (adjacent?'Among rotations, only the identity fixes both '+obj(e)+' and '+obj(f)+'. It also fixes '+obj(B()[0])+', so no rotation sends the base chamber to this one.':
+      'The three pairs require different rotations. This triangle is a chamber, but no rotation sends the base chamber to it.'):
+    (adjacent?'The reflection '+math(sgn(g))+' fixes '+obj(e)+' and '+obj(f)+' and exchanges the two endpoints of '+obj(e)+'.':
+     Q[g].det<0?math(sgn(g))+' sends the base chamber to this one. It reverses orientation, so it lies outside the rotation group.':
+     g===0?'The selected chamber is the base chamber. The identity '+math(sgn(0))+' belongs to all three cosets.':
+     'The rotation '+math(sgn(g))+' occurs in every pairwise intersection. It sends the base chamber to this one.');
+  return orbitHeading()+'<h1>Which chambers can rotations reach?</h1>'+
+    para('The 24 rotations already recover the entire incidence graph, including all 48 triangles. The <b>triple intersection</b> tells us which elements of the chosen group send the base chamber to the selected chamber.')+
+    '<div class="stack target-choice">'+chamberRows('Selected chamber',C())+
+      '<div class="actions">'+types.map(t=>btn('other '+t,'Change '+noun[t])).join('')+'</div>'+
+      groupTabs()+'</div>'+
+    block('The three sides of the triangle',
+      note('Each pair of cosets intersects. Select a symmetry to see which elements it matches.')+
+      '<div class="pair-eqs">'+pairs+'</div>')+
+    box('<h3>The triple intersection</h3>'+eq(intersectionName(C())+' = '+(g===null?'∅':seq([g])))+para(result),g!==null)+
+    block('Two orbits under rotations',
+      para('Only the identity fixes a chamber. Starting from any chamber, the 24 rotations therefore give 24 distinct images. This splits the 48 chambers into two orbits of 24.')+
+      textbtn('lab','Inspect individual cosets'));
 }
 function testLesson(){
   if(!s.expanded)return intersections();
+  if(!s.lab)return orbitExample();
   const ids=chosen(),good=matches(),tripleTest=ids.length===3,ok=incidentSet(ids),g=good.length?s.g:null;
   const formula=ids.map(i=>'C('+tag(i)+')').join(' ∩ ')+' = '+(good.length?seq(good):'∅');
   const words=ids.map(i=>obj(B()[O[i].t])+' → '+obj(i)).join(', &nbsp; ');
-  const verdict=!ok?'No common symmetry':tripleTest?(good.length?'One common symmetry':'A chamber with no common rotation'):'Incident · '+good.length+' common '+(s.rot?'rotation':'symmetries');
+  const verdict=!ok?'Empty intersection':tripleTest?(good.length?'One common '+(s.rot?'rotation':'symmetry'):'A chamber outside the base orbit'):'Incident pair';
   const expl=!ok?'At least one pair is nonincident. A symmetry preserves incidence, so none can meet all the conditions.':
-    !good.length?'All three pairs are incident. Each pair has a rotation, but the three rotations differ. Turn on all symmetries to find the missing witness.':
+    !good.length?'The cosets intersect pairwise, so this is a chamber. No rotation sends the base chamber to it. Select all 48 symmetries to find the one that does.':
     'For example, '+math(sgn(g))+' sends '+words+'.';
   const inequalities=tripleTest&&ok&&s.rot?'<div class="chips">'+[[0,1],[0,2],[1,2]].map(a=>{
     const pair=a.map(t=>s.pick[t]),h=transport(pair)[0];
     return btn('inspect '+h,tag(pair[0])+' · '+tag(pair[1])+' → '+sgn(h),'','title="Inspect symmetry '+(h+1)+'"');
   }).join(''):'';
-  return textbtn('collapse','← Back to the graph')+head('Are rotations enough?','Compare the 24 rotations with all 48 symmetries. Each pair of objects in a chamber is reachable by a rotation. Does one rotation work for <b>all three</b>?')+
+  return orbitHeading()+'<h1>Individual cosets</h1>'+textbtn('lab','← Back to chamber orbits')+
+    para('A pairwise intersection tests incidence. A triple intersection tells us which group elements send the base chamber '+triple(B())+' to the chosen triple.')+
     '<div class="stack" style="margin-top:14px">'+
-    tabs('pair',[['01','v · e'],['02','v · F'],['12','e · F'],['012','All three']],s.types.join(''))+
+    tabs('pair',[['01','v · e'],['02','v · F'],['12','e · F'],['012','Triple']],s.types.join(''))+
     choose(s.types,s.pick)+
-    '<div class="actions">'+btn('example yes','Incident pair')+btn('example no','Nonincident pair')+btn('example triple','Try rotations')+'</div>'+
-    tabs('group',[[0,'All 48 symmetries'],[1,'24 rotations']],Number(s.rot))+
+    '<div class="actions">'+btn('example yes','Incident pair')+btn('example no','Nonincident pair')+btn('example triple','Other orbit')+'</div>'+
+    groupTabs()+
     box('<h3>'+verdict+'</h3>'+eq(formula)+para(expl,'result')+inequalities+
       (good.length?row(textbtn('inspect '+g,'Inspect '+sgn(g)),good.length>1?textbtn('sym '+good.find(h=>h!==g),'Other witness'):''):'')+
       (tripleTest&&ok?textbtn('other','Change just the vertex'):''),
       good.length>0)+grid()+
     note('Red, blue and green mark membership in the selected cosets. Gold marks their intersection. Select a number to inspect its three images.')+
-    note(s.rot?'Faded entries reverse orientation. Rotations still reach every incident pair, but only 24 of the 48 chambers.':tripleTest?'A chamber determines all three images. Strict transitivity gives exactly one symmetry sending the base chamber to it.':'Each incident pair belongs to two chambers. Each gives a different symmetry in the intersection.')+
-    textbtn('proof','Why does this recover every incidence?')+'</div>';
+    note(s.rot?'Faded entries reverse orientation. Rotations reach every incident pair and 24 of the 48 chambers.':tripleTest?'For a chamber the intersection contains exactly one symmetry, by strict transitivity.':'Each incident pair belongs to two chambers. Each gives a different symmetry in the intersection.')+'</div>';
 }
 function cycleOrder(){
   const start=s.step===5?s.b:image(Math.min(...s.part.map(symmetry)));
@@ -359,30 +393,40 @@ function cycleOrder(){
 }
 function walkTools(){
   const order=cycleOrder();
+  const label=timer?'Pause walk':reduce?'Take one step':'Walk the cycle';
   return list(order.map(symmetry),'chamber',symmetry(s.c),letters[s.cut])+
-    '<div class="actions">'+btn('walk',icon(timer?'pause':'play')+(timer?'Pause walk':reduce?'Take one step':'Walk the cycle'))+
-    btn('origin',s.step===5?'Return to base':'Lowest number')+'</div>';
+    '<div class="actions">'+btn('walk',label)+(s.step===5?btn('origin','Return to base'):'')+'</div>';
 }
 function chamberLesson(){
-  if(!s.partNo)return head('One node per chamber','Return to the full group. Each chamber is the image of the base chamber under exactly one symmetry. We label its node by that symmetry’s number.')+
-    block('Chamber '+(symmetry(s.c)+1)+' &nbsp; · &nbsp; '+triple(C()),
-      para('Join chambers that differ in just one object. Give each link the colour of the object that changes.')+moveButtons()+
-      note('Try a move. Watch the triple above and follow the matching link.'))+
-    box('<h3>48 chambers, 48 symmetries</h3>'+para('The action is <b>strictly transitive on chambers</b>. Symmetry '+math(sgn(symmetry(s.c)))+' is the unique one sending '+triple(B())+' to '+triple(C())+'.')+
-      textbtn('inspect '+symmetry(s.c),'Compare the two chambers'))+
-    btn('view',s.flat?'See the chambers on the cube':'Flatten the chamber graph','whole');
+  if(!s.partNo){
+    const g=symmetry(s.c);
+    return head('Constructing the chamber system','Each triangle in the incidence graph represents a chamber. To construct the <b>chamber graph</b>, place a node in each of the 48 triangles.')+
+      block('Adjacency of chambers',
+        para('Whenever two chambers differ only in their element of type <i>i</i>, join their nodes by an edge of colour <i>i</i>. We say that the chambers are <b><i>i</i>-adjacent</b>.')+
+        para('These three adjacency relations on the set of chambers define the <b>chamber system</b>.')+
+        note('The colours correspond to <span class="paint v">vertices (red)</span>, <span class="paint e">edges (blue)</span> and <span class="paint f">faces (green)</span>.')+
+        moveButtons()+note('Choose a colour and watch which entry of the chamber changes.'))+
+      box('<h3>Labelling the nodes</h3>'+
+        para('The full symmetry group acts <b>strictly transitively on chambers</b>. For each chamber, there is a unique symmetry '+math('<i>g</i><sub>j</sub>')+' sending the base chamber to it. We label the corresponding node '+math('<i>j</i>')+'.')+
+        chamberRows('Node '+(g+1),C())+
+        textbtn('inspect '+g,'See how '+sgn(g)+' maps the base chamber'))+
+      btn('view',s.flat?'See the chambers on the cube':'Flatten the chamber graph','whole');
+  }
   const t=s.cut,o=t<0?null:C()[t],cycle=t<0?[]:s.part;
   const word=t<0?'':(['hexagon','square','octagon'][t]);
-  return head('Recover the objects','Make each of the 48 chambers a node. Join chambers that differ in just one object. The link colour records <b>which type changes</b>.')+
+  return head('Recover the objects','Suppose we are given only the edge-coloured chamber graph. How can we recover the vertices, edges and faces of the cube?')+
+    para('We identify each object with <b>the set of all chambers that contain it</b>. How can we recognise this set in the graph?')+
     block('Chamber '+(symmetry(s.c)+1)+' &nbsp; · &nbsp; '+triple(C()),
-      moveButtons()+note('Each number names the unique symmetry taking the base chamber here. A move crosses one side of the gold triangle.'))+
+      moveButtons()+note(t<0?'The gold node marks the selected chamber. Each move follows an edge of the chosen colour.':
+        'Only a '+colors[t]+' edge can change the '+noun[t]+'. Without these edges, every path from the gold node keeps '+obj(o)+' fixed.'))+
     block('Remove one colour',
       tabs('cut',[[-1,'Keep all'],[0,'Red'],[1,'Blue'],[2,'Green']],t)+
       (t<0?box('<h3>Try removing red</h3>'+para('Red is the only move that changes the vertex. Which chambers can you still reach?')):
-      box('<h3>The '+word+' for '+obj(o)+'</h3>'+para('Removing '+colors[t]+' links leaves <b>'+parts[t].length+' components of '+cycle.length+' chambers</b>. Each component represents one '+noun[t]+'. The highlighted one contains precisely the chambers through '+obj(o)+'.'),true)+
-      walkTools()+note('Select another component in the graph or choose another '+noun[t]+'. Compare it with the same chambers on the cube.')+
-      choose([t],C())+btn('view',s.flat?'See these chambers on the cube':'Show the components','whole')))+
-    block('Back to incidence',para('Two objects of different types are incident exactly when their sets of chambers overlap. In this example those sets are the same cosets we found earlier.'));
+      box('<h3>The '+word+' for '+obj(o)+'</h3>'+para('Deleting the '+colors[t]+' edges leaves <b>'+parts[t].length+' connected components</b>, one for each '+noun[t]+'. The highlighted cycle visits all '+cycle.length+' chambers containing '+obj(o)+' and no others.'),true)+
+      walkTools()+note('Select another component in the graph or choose another '+noun[t]+' below.')+
+      choose([t],C()))+
+      btn('view',s.flat?'See these chambers on the cube':'Flatten the chamber graph','whole'))+
+    block('Back to incidence',para('Two objects of different types are incident exactly when their components share a chamber. Reading each node label '+math('<i>j</i>')+' as the symmetry '+math('<i>g</i><sub>j</sub>')+', we recover the same cosets as before.'));
 }
 function stabLesson(){
   const t=s.cut,base=B(),x=base[t],n=s.part.length;
@@ -433,6 +477,7 @@ function displayInfo(){
 }
 function update(scroll=false){
   if(s.step===3)s.reconstructed=rebuild();
+  s.orbit=s.expanded&&!s.lab?new Set(group().map(g=>image(g.id))):null;
   if(s.cut>=0)s.part=partAt(s.c,s.cut);else s.part=[];
   const old=document.activeElement,wasInside=$('lesson').contains(old);
   const position=$('lesson').scrollTop;
@@ -473,19 +518,24 @@ function controls(){
   $('in').hidden=$('out').hidden=$('find').hidden=first;
   const guides=motion||s.step===3&&s.g!=null;
   $('layers').innerHTML=s.flat?'':(guides?guideSwitch():'')+
-    (s.step<=2?'':layer('links',dual?'Triangles':'Incidences',s.linksOn))+layer('labels',dual?'Numbers':'Labels',s.labels);
+    (s.step<=2||s.orbit?'':layer('links',dual?'Triangles':'Incidences',s.linksOn))+layer('labels',dual?'Numbers':'Labels',s.labels);
   $('legend').classList.toggle('dual',dual);
   $('playback').hidden=!motion;
   if(motion){
     $('legend').innerHTML=btn('reference',triangleKey(true)+'Base chamber','base-key',press(s.baseVisible)+' title="Show or hide the base chamber"')+
       '<span>'+triangleKey(false)+'Image chamber</span>';
     syncPlayback();
+  }else if(s.orbit){
+    $('legend').innerHTML='<span class="reachable"><i></i>Base orbit ('+s.orbit.size+')</span>'+
+      (s.rot?'<span class="unreachable"><i></i>Other orbit ('+(Q.length-s.orbit.size)+')</span>':'')+
+      '<span class="selected-chamber"><i></i>Selected</span>';
   }else $('legend').innerHTML=types.map(t=>'<span class="'+letters[t]+(s.cut===t?' removed':'')+'"><i></i>'+(dual?'Change '+noun[t]:[8,12,6][t]+' '+plural[t])+'</span>').join('');
   const outside=s.flat&&!dual&&C().includes(6)&&C().includes(25)&&C().includes(14);
   $('cue').innerHTML=first?icon('drag')+'Drag to rotate · Select an element':paired?(s.showChamber?'Choose a triangle in either drawing':'Select an element in either drawing'):s.flat?(dual?'Select a chamber · Keys 1–3 move':outside?'This chamber is the outer triangle.':'Select a node or an edge · 26 nodes and 72 edges'):
       icon('drag')+'Drag to rotate · F to find';
   if(s.step===3&&!s.flat&&!incidentSet(chosen()))$('cue').textContent='Use Flat graph to see both targets';
   if(s.step===3&&!s.flat&&s.g!=null)$('cue').innerHTML=math(sgn(s.g))+' · '+CubeMotion.describe(s.g).title;
+  if(s.orbit&&s.flat)$('cue').textContent=outside?'The selected chamber is the outer triangle.':'Select a triangle to compare it with the base chamber.';
   $('hover').hidden=true;
 }
 // The chamber computation always uses the exact permutation. This clock only
@@ -612,6 +662,20 @@ function reveal(force=false){
     return;
   }
   const v=view(...cam);
+  if(s.step>=4){
+    // Keep the entire highlighted cycle in view. With all colours present,
+    // show the selected chamber and all three of its neighbours.
+    const fixed=s.cut>=0;
+    const required=fixed?s.part:[s.c,...moves[s.c]];
+    const visible=required.every(i=>v.depth(O[Q[i].a[2]].p)>.32);
+    if(!force&&visible&&blend===0&&!anim)return;
+    const d=O[C()[fixed?s.cut:0]].p.map((x,k)=>x||.28*O[C()[0]].p[k]);
+    const yaw=Math.atan2(d[0],d[2])*180/Math.PI;
+    const pitch=Math.asin(d[1]/Math.hypot(...d))*180/Math.PI;
+    const diff=((yaw-cam[0])%360+540)%360-180;
+    tween([cam[0]+diff,pitch,Math.min(1,cam[2])],Math.min(650,300+2*Math.abs(diff)));
+    return;
+  }
   let frame=s.c;
   if(s.step===3&&!objectsAgree(Q[frame],chosen())){
     // Nonincident targets can be on opposite sides of the cube.
@@ -753,9 +817,14 @@ function proof(n=s.step){
       section('The general construction',
       'Choose one base chamber, and take as elements the left cosets of the stabilizers of its elements, keeping their types. Transitivity on each type identifies these cosets with all the original elements. Transitivity on incident pairs of each pair of types gives precisely the original incidence relation. This is an isomorphism of incidence geometries.',
       'Flag transitivity suffices, since incident pairs are flags. For the cube even the 24 rotations reach every incident pair. Each pair has two completions, whose unique symmetries have opposite orientations. Only one is a rotation. Three cosets in the rotation group may therefore intersect pairwise without sharing a common element.'),
-    ()=>section('Chambers containing one object',
-      'Identify a chamber with the unique symmetry '+math('g')+' sending '+math('C₀')+' to it. The chambers containing '+obj(y)+' are exactly the symmetries sending '+obj(x)+' to '+obj(y)+'. This is the same left coset as before.',
-      'Delete all links of type '+(t+1)+'. Every surviving path fixes the '+noun[t]+'. Conversely, you can get between any two chambers containing that '+noun[t]+' using only the two remaining moves. On the cube they form a single cycle.')+
+    ()=>section('Why one component gives one object',
+      'Delete the edges of colour '+(t+1)+' ('+colors[t]+'). Only moves of this colour can change the '+noun[t]+'. Every chamber we can reach from '+triple(C())+' therefore contains '+obj(y)+'.',
+      ['Conversely, three edges meet at '+obj(y)+', and each lies in two faces. Alternately changing the face and the edge takes us once around the vertex, visiting all six chambers.',
+       'Conversely, '+obj(y)+' has two endpoints and lies in two faces. Changing the vertex and the face in turn visits all four combinations.',
+       'Conversely, '+obj(y)+' has four edges, each with two endpoints. Alternately changing the vertex and the edge takes us around the boundary of the face, visiting all eight chambers.'][t],
+      'Thus the connected component of the selected node is exactly the set of chambers containing '+obj(y)+'.')+
+      section('Reading the coset from the component',
+      'The chamber '+math('gC₀')+' contains '+obj(y)+' exactly when '+math('g')+' takes the base '+noun[t]+' '+obj(x)+' to '+obj(y)+'. Its component therefore has the elements of the left coset '+math('C('+tag(y)+')')+' as its labels.')+
       section('Three partitions of the same graph',
       '<table><thead><tr><th>Remove</th><th>Components</th><th>Object</th></tr></thead><tbody><tr><td>Red</td><td>8 hexagons</td><td>Vertex</td></tr><tr><td>Blue</td><td>12 squares</td><td>Edge</td></tr><tr><td>Green</td><td>6 octagons</td><td>Face</td></tr></tbody></table>',
       'Components from two different partitions intersect exactly when the corresponding objects occur together in a chamber, which is exactly incidence.')+
@@ -823,9 +892,13 @@ function act(cmd){
   if(action==='proof'){proof();return}
   if(action==='proof48'){proof(2);return}
   if(action==='inspect'){inspect(i);return}
-  if(action==='view'){setDrawing(!s.flat);reveal(false);return}
+  if(action==='view'){
+    if(s.step>=4)s.chambersFlat=!s.flat;
+    setDrawing(!s.flat);update();reveal(false);return;
+  }
   if(action==='labels'||action==='links'){
-    if(action==='links')s.linksOn=!s.linksOn;else s.labels=!s.labels;
+    if(action==='links')s.linksOn=!s.linksOn;
+    else{s.labels=!s.labels;if(s.step>=4)s.chamberNumbers=s.labels}
     controls();draw();return
   }
   if(action==='mode'){
@@ -839,12 +912,11 @@ function act(cmd){
     s.cosetGraph=!!i;
     if(!s.flat)setDrawing(true);
   }
-  if(action==='expand'){
-    s.expanded=true;s.rot=true;s.types=types.slice();s.pick=Q[moves[s.b][0]].a.slice();syncTest();
-    update(true);return;
-  }
-  if(action==='collapse'){
-    s.expanded=false;s.rot=false;s.types=[0,1];s.pick=C().slice();syncTest();update(true);setDrawing(true);return;
+  if(action==='expand'||action==='collapse'){showOrbits(action==='expand');return}
+  if(action==='lab'){
+    s.lab=!s.lab;
+    if(!s.lab){s.types=types.slice();s.pick=C().slice();syncTest()}
+    update(true);setDrawing(true);return;
   }
   if(action==='matrix'){modal('The 48 symmetries',para('Colour marks the selected coset. Each number is one symmetry. Choose a number to see where it sends the base object.')+grid());return}
 
@@ -892,16 +964,16 @@ function act(cmd){
     syncTest();
   }
   if(action==='other'){
-    s.pick=Q[moves[closest(chosen())][0]].a.slice();syncTest();
+    s.pick=Q[moves[closest(chosen())][i||0]].a.slice();syncTest();
   }
   if(action==='cut'){s.cut=i;if(i>=0)s.t=i}
   if(action==='chamber')selectChamber(image(i));
-  if(action==='origin')selectChamber(s.step===5||s.cut===-1?s.b:image(Math.min(...s.part.map(symmetry))));
+  if(action==='origin')selectChamber(s.b);
   if(s.step!==3)s.g=symmetry(s.c);
   const demonstrate=s.step===2&&['origin','neighbour','sym','take','move'].includes(action);
   update();
   if(demonstrate&&!s.g&&!blend)anim=null;
-  else reveal(false);
+  else reveal(s.step>=4&&s.cut>=0&&['cut','type','object'].includes(action));
   if(demonstrate&&!reduce)chooseMotion(true);
 }
 $('chapters').innerHTML=titles.map((title,i)=>btn('step '+i,'<span>'+(i+1)+'</span>'+title,'','aria-label="'+title+'"')).join('');
@@ -918,7 +990,7 @@ $('dialog').onclick=e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();
 };
 $('advance').onclick=()=>s.partNo+1<stages[s.step].length?step(s.step,true,s.partNo+1):step((s.step+1)%titles.length);
-$('prev').onclick=()=>s.partNo?step(s.step,true,s.partNo-1):step(s.step-1,true,stages[s.step-1].length-1);
+$('prev').onclick=()=>s.expanded?act(s.lab?'lab':'collapse'):s.partNo?step(s.step,true,s.partNo-1):step(s.step-1,true,stages[s.step-1].length-1);
 $('restart').onclick=()=>{
   stop();clearMotion();s=initial();cam=[34,24,1];blend=0;anim=null;
   location.hash='cube';update(true);
@@ -954,6 +1026,7 @@ function cursorText(cmd){
     return fullName(i)+' · '+coset(i).length+' '+(s.step===3&&s.rot?'rotations':'symmetries');
   }
   if(key==='link')return v.split('-').map(n=>tag(+n)).join(' and ')+' are incident';
+  if(s.orbit)return Q[i].a.map(tag).join(' · ')+' · '+(s.orbit.has(i)?'Base orbit':'Other orbit');
   return 'Chamber '+(s.step<=2?'':symmetry(i)+1+' · ')+Q[i].a.map(tag).join(' · ');
 }
 svg.onpointerdown=e=>{
@@ -1006,10 +1079,27 @@ window.addEventListener('keydown',e=>{
   else return;
   e.preventDefault();
 });
+// The orbit example is an optional aside. On return, keep the reader's
+// original pair and the choice of cube or coset labels.
+function showOrbits(open,hash=true){
+  if(open===s.expanded)return;
+  if(open){
+    s.returnToGraph={types:s.types.slice(),pick:s.pick.slice(),c:s.c,g:s.g,linksOn:s.linksOn};
+    s.types=types.slice();s.pick=Q[moves[s.b][0]].a.slice();s.linksOn=true;
+  }else{
+    Object.assign(s,s.returnToGraph);s.returnToGraph=null;
+  }
+  s.expanded=open;s.rot=open;s.lab=false;syncTest();
+  update(true);setDrawing(true);
+  if(hash)location.hash=open?orbitPath:'#intersections/3';
+  if(window.innerWidth<=800)window.scrollTo({top:0,behavior:'instant'});
+}
 function readHash(){
   const [chapter,unit]=location.hash.slice(1).split('/');
-  const n=Math.max(0,paths.indexOf(chapter)),p=clamp(parseInt(unit,10)||1,1,stages[n].length)-1;
+  const optional=location.hash===orbitPath;
+  const n=Math.max(0,paths.indexOf(chapter)),p=optional?2:clamp(parseInt(unit,10)||1,1,stages[n].length)-1;
   if(n!==s.step||p!==s.partNo)step(n,false,p);
+  if(optional!==s.expanded)showOrbits(optional,false);
 }
 window.addEventListener('hashchange',readHash);
 readHash();update(true);

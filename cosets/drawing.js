@@ -138,7 +138,8 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
   const flat=blend>=1, onsurface=blend===0;
   const demo=step===2&&s.motion!=null&&onsurface;
   const travellingNow=demo&&s.progress!=null;
-  const paired=step===1,cells=paired&&s.showChamber,neighbourhood=paired&&!cells&&(s.partNo===1||local);
+  const orbit=step===3&&s.orbit;
+  const paired=step===1,cells=!!orbit||paired&&s.showChamber,neighbourhood=paired&&!cells&&(s.partNo===1||local);
   const showLines=paired?flat||cells:linksOn||blend>0;
   const P=O.map((o,i)=>pair(view3.project(o.p),planar[i],dual?0:blend));
   const M=centres.map((a,i)=>pair(view3.project(a),chamberPoints[i],blend));
@@ -179,18 +180,28 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
     // Leave its interior transparent and mark its three links.
     const valid=!intro&&!nodesOnly&&(step!==3||s.types.every(t=>ids[t]===target[t]));
     const tri=target.map(i=>P[i]),outside=c===outsideId;
+    // Keep every triangle, even when its three cosets have empty intersection.
+    // Only the colour of the interior depends on the chosen group.
+    if(orbit&&(flat||onsurface)){
+      for(const f of Q)if(isFront(f.id)){
+        const vs=f.a.map(i=>P[i]),inOrbit=orbit.has(f.id);
+        const fill=inOrbit?'#80dacd':'#baa8f1';
+        const opt='data-orbit="'+(inOrbit?'base':'other')+'" fill-opacity="'+(flat&&f.id===outsideId?'.46':'.72')+'"';
+        img+=flat&&f.id===outsideId?outsideRegion(vs,fill,opt):poly(vs,fill,0,'none',opt);
+      }
+    }
     if(cells&&flat){
-      if(outside)img+=outsideRegion(tri,url('honey'),'opacity=".76"');
+      if(outside&&!orbit)img+=outsideRegion(tri,url('honey'),'opacity=".76"');
       img+=label([115,54],'Outer chamber',22,outside?'#694400':'#405779');
     }
-    if(valid&&!travellingNow&&(demo||showFace(target[2])||blend>0)&&!(outside&&flat)){
+    if(valid&&!orbit&&!travellingNow&&(demo||showFace(target[2])||blend>0)&&!(outside&&flat)){
       const opacity=demo ? .95 : (step===2||step===3&&s.types.length===2 ? .48 : 1)*(outside?1-blend:1);
       const triangle=poly(tri,url('honey'),3.5,'#885b13','opacity="'+opacity+'"');
       img+=cells?triangle:group('flag',c,step<3?chamberName(c):'Chamber '+chamberId(c),triangle);
     }
-    if(showLines){
+    if(showLines||orbit){
       const normal=[],bright=[],lit=[];
-      for(const [a,d] of (cosets?s.reconstructed:links)){
+      for(const [a,d] of (cosets||step===3&&s.expanded?s.reconstructed:links)){
         const selectedLink=selected.includes(a)&&selected.includes(d);
         const row=[a,d].includes(focus);
         const visible=O[d].t===2?showFace(d):has(d);
@@ -224,7 +235,7 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
         (selected.includes(j)||view3.depth(O[j].p)>view3.depth(o.p))&&
         Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<54);
       const txt=!crowded&&(labels||sel||flat);
-      const rr=paired?(txt?(cells?21:sel?26:23):8):cosets?25:txt?sel?24:20:intro?11:9;
+      const rr=orbit?(txt?17:8):paired?(txt?(cells?21:sel?26:23):8):cosets?25:txt?sel?24:20:intro?11:9;
       const neighbour=neighbourhood&&root.Cube.incident(i,focus);
       const muted=neighbourhood&&local&&!sel&&!neighbour;
       const alpha=(has(i)?1:blend)*(muted?.27:1);
@@ -232,7 +243,7 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
       if(neighbour)body+=dot(P[i],rr+2.6,'white','#213c74',2.4);
       if(sel)body+=dot(P[i],rr+(nodesOnly?7:5),main?gold:'#fff1b1',ink,main?2.8:1.9);
       body+=dot(P[i],rr,col[o.t],'white',2.8);
-      if(txt)body+=label(P[i],paired?pairTag(i):cosets?'C('+svgTag(i)+')':svgTag(i),paired?o.number>=10?21:25:cosets?o.number>=10?14:16:o.number>=10?18:20);
+      if(txt)body+=label(P[i],paired?pairTag(i):cosets?'C('+svgTag(i)+')':svgTag(i),orbit?o.number>=10?15:18:paired?o.number>=10?21:25:cosets?o.number>=10?14:16:o.number>=10?18:20);
       if(!cells)body+=dot(P[i],Math.max(19,rr+3),ink,'none',0,'fill-opacity="0"');
       const item=cells?body:group('obj',i,name(i),'<g opacity="'+alpha+'">'+body+'</g>');
       if(sel)over+=item;else objects+=item;
@@ -265,11 +276,13 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
     for(const f of Q){
       const i=f.id,p=M[i],active=i===c,lit=part.has(i);
       if(onsurface&&!isFront(i))continue;
-      const rr=flat?19:labels?14:active?11:7;
+      // Avoid overprinting numbers on faces seen almost edge-on.
+      const numbered=flat||labels&&(active||!onsurface||view3.depth(O[f.a[2]].p)>.32);
+      const rr=flat?19:numbered?14:active?11:7;
       const alpha=(fixed&&!lit?.58:1)*(isFront(i)?1:blend);
       let body=active?dot(p,rr+4,'white',ink,2.2):'';
       body+=dot(p,rr,active?gold:lit?'#fff4c2':ink,lit&&!active?ink:'white',2.5);
-      if(labels||flat)body+=label(p,chamberId(i),flat?18:14,active||lit?ink:'white');
+      if(numbered)body+=label(p,chamberId(i),flat?18:14,active||lit?ink:'white');
       const title='Chamber '+chamberId(i)+' · '+f.a.map(tag).join(' ');
       const item=step===5&&!lit?'<g opacity=".42">'+body+'</g>':group('flag',i,title,'<g opacity="'+alpha+'">'+body+'</g>');
       if(active)over+=item;else objects+=item;

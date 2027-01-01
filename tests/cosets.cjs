@@ -87,6 +87,22 @@ for(const rotations of [false,true]){
   }
 }
 
+// In the optional example the user can change the base. Recover the orbit
+// from rotations, then independently intersect the three sets of images.
+const rotations=flags.filter(g=>g.det===1);
+for(const origin of flags){
+  const orbit=new Set(rotations.map(g=>product(g.id,origin.id)));
+  assert.equal(orbit.size,24);
+  for(const target of flags){
+    const witnesses=types.map(omit=>rotations.filter(g=>
+      types.every(t=>t===omit||g.perm[origin.a[t]]===target.a[t])));
+    for(const pair of witnesses)assert.equal(pair.length,1);
+    const distinct=new Set(witnesses.map(pair=>pair[0].id));
+    assert.equal(distinct.size,orbit.has(target.id)?1:3);
+    for(const adjacent of moves[target.id])assert.notEqual(orbit.has(adjacent),orbit.has(target.id));
+  }
+}
+
 // Alternating the two surviving moves must visit the entire residue once.
 for(const t of types){
   const cycleLength=[6,4,8][t], other=types.filter(i=>i!==t);
