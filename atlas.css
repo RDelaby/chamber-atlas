@@ -165,12 +165,11 @@
     background: var(--figure-sky);
     background-blend-mode: screen, normal;
   }
-  /* Soften the entire sky, including its brightest stars and darkest corners.
-     The wash sits behind the canvas so the surface and graph keep their contrast. */
+  /* Lift the darker blues with the same screen blend as the diagrams.
+     White stars stay white, and the canvas colours are unaffected. */
   #app:not(.flat) #scene:has(#canvas) {
-    background: radial-gradient(ellipse at 50% 46%, #edf7ffbd, #e1efffaa),
+    background: radial-gradient(ellipse at 50% 46%, #96c8ef, #518bca),
                 var(--sky-field);
-    background-blend-mode: normal;
   }
   #scene.paired, #scene.isflat, #app.flat #scene, [data-plane] #scene,
   .card #diagram > svg, .card #panel .picture, #view {
