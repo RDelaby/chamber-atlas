@@ -10,7 +10,7 @@ Choose a base chamber on a rotating cube. [Build the incidence graph](https://rd
 
 [Construct the chamber graph](https://rdelaby.github.io/chamber-atlas/cosets/index.html#chambers) on the cube, then [delete one colour](https://rdelaby.github.io/chamber-atlas/cosets/index.html#chambers/2) to recover the vertices, edges or faces as connected components. Use **Flat graph** to see all 48 chambers at once. In [Stabilizers](https://rdelaby.github.io/chamber-atlas/cosets/index.html#stabilizers) watch the two reflections at the base chamber, then follow their products around the cycle. Each displayed product sends the base chamber to the selected node. The full group acts strictly transitively on chambers. Symmetry numbers are fixed, with 1 the identity. Chamber number i means the image of the chosen base chamber under symmetry i.
 
-The symmetry controls animate the vertices and the selected chamber. Use the slider to pause at a mirror crossing. In **Why it works**, choose **Animate this construction** to match any two chambers by matching their vertices, edges and faces in turn.
+The symmetry controls animate the vertices and the selected chamber. Use the slider to pause at a mirror crossing. Open **Step guide** or press **?** for three short explanations based on your current selection. On the [symmetries slide](https://rdelaby.github.io/chamber-atlas/cosets/index.html#cosets), choose **Animate this construction** in the guide to match the vertex, edge and face in turn.
 
 Run `node tests/animation.cjs` for the trajectories and chamber construction, `node tests/motions.cjs` for the axes and mirrors, and `node tests/cosets.cjs` to check the signed coordinate permutations, products, cosets, incidence, rotation subgroup and connected components.
 

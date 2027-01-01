@@ -125,7 +125,7 @@ td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #d5dff0}
 .diagramrow{display:flex;gap:9px;text-align:center;font-size:14px;font-weight:700}
 .diagramrow>div{flex:1;min-width:0}
 .diagramrow svg{width:100%;margin-bottom:5px}
-@media(min-width:1051px) and (max-width:1260px){nav button{padding-inline:7px;font-size:13px}#theory span{display:none}.brand{font-size:19px}}
+@media(min-width:1051px) and (max-width:1260px){nav button{padding-inline:7px;font-size:13px}.brand{font-size:19px}}
 @media(max-width:1050px){
  header{flex-wrap:wrap;min-height:0;padding:9px 18px;gap:8px}
  .brand{font-size:21px}.brand svg{width:30px;height:31px}
@@ -232,7 +232,7 @@ td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #d5dff0}
 .selects select{min-width:0}
 #scene .bar{min-height:40px}
 #lesson .progress button{min-width:24px}
-@media(min-width:1051px) and (max-width:1340px){nav button{padding-inline:7px;font-size:13px}#theory span{display:none}.brand{font-size:20px}}
+@media(min-width:1051px) and (max-width:1340px){nav button{padding-inline:7px;font-size:13px}.brand{font-size:20px}}
 @media(max-width:1110px){.bar button{font-size:13px;padding:7px}.bar .switch svg{display:none}}
 @media(max-width:1050px){#scene .bar{gap:4px;justify-content:space-between}#layers{gap:4px}.switch{padding:3px}}
 @media(max-width:450px){.indexes button{font-size:15px}.typecards button{font-size:13px}.chips button{font-size:12px;padding:6px;min-width:0}#lesson .mini{font-size:12px}.tabs button{white-space:normal}}
@@ -267,7 +267,7 @@ td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #d5dff0}
 #content .geometry-figure{display:block;width:min(335px,94%);margin:10px auto}
 #app #selection button{padding-inline:14px}
 #lesson .callout h3+.eq{margin-top:5px}
-@media(min-width:1051px) and (max-width:1400px){nav button{padding-inline:7px}#theory span{display:none}}
+@media(min-width:1051px) and (max-width:1400px){nav button{padding-inline:7px}}
 @media(min-width:801px) and (max-width:1130px) and (min-height:685px){
  .paired #viewport{grid-template-columns:100%;grid-template-rows:42% 58%}
  .drawing-title{font-size:15px;line-height:20px;margin-bottom:3px}
@@ -332,7 +332,7 @@ td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #d5dff0}
  .motion #cue{max-width:46%;font-size:11px}
 }
 .worked{display:grid;gap:12px}
-.worked>svg{width:100%;height:clamp(210px,39dvh,354px);border-radius:12px;background:radial-gradient(ellipse,#f3f9ff,#e2eafe)}
+.worked>svg{width:100%;height:clamp(210px,39dvh,354px);border-radius:12px}
 .worked .actions button{padding-inline:3px}
 .worked .actions svg{width:16px}
 @media(max-width:425px){.worked .actions svg{display:none}.worked .actions button{font-size:12px}}
@@ -358,3 +358,38 @@ td,th{padding:8px 6px;text-align:left;border-bottom:1px solid #d5dff0}
  #app .motion #layers button{min-height:31px;padding:5px}
  #app .motion #layers{gap:3px}
 }
+
+/* The guide shares the lesson's chips, tables and chamber labels. */
+#modalHeading:focus{outline:none}
+.step-guide{display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
+#content .step-guide>*{margin:0;min-width:0}
+#content .step-guide .eq{font-size:clamp(16px,4.6vw,19px)}
+.step-guide>.row{border-top:1px solid var(--line);padding-top:15px}
+.step-guide>.row button{min-height:40px;padding-inline:16px}
+.guide-meter,.guide-strip{display:flex;gap:6px}
+.guide-meter i{width:24px;height:5px;border-radius:4px;background:#d3dff1}
+.guide-meter i.filled{background:#34578d}
+.guide-strip>.chip{flex:1;min-width:0}
+.guide-strip sub,.guide-set sub{transform:translateY(.28em)}
+.guide-picture,.worked>svg,.diagramrow svg,#content .geometry-figure{
+  background:var(--figure-sky,#eaf3ff);
+  background-blend-mode:screen,normal;
+  border-radius:12px
+}
+.guide-picture{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;justify-items:center;gap:8px;padding:10px;pointer-events:none}
+.guide-picture>svg:not(.icon){width:100%;height:auto;max-height:160px}
+.guide-cycle{justify-self:center;width:min(210px,80%);font:700 17px DM,Arial,sans-serif}
+.guide-lists{display:grid;gap:10px}
+.guide-set{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:10px}
+.guide-set>div{display:flex;flex-wrap:wrap;gap:4px;font:18px Georgia,serif}
+.guide-set>div>span{display:inline-block;min-width:40px;text-align:center;padding:5px;border-radius:6px;background:#e8effb;color:#213659}
+.guide-set>div>.shared{background:#ffdf8a;box-shadow:inset 0 0 0 1px #e4b74f;font-weight:700}
+@media(max-width:460px){
+ #info{padding-inline:6px;white-space:nowrap}
+ .step-guide{gap:12px}
+ .step-guide>.row button{padding-inline:10px}
+ .guide-meter i{width:15px}
+ .guide-set{gap:6px;grid-template-columns:44px 1fr}
+ .guide-strip>.chip{padding-inline:3px}
+}
+@media(max-width:360px){#info .icon{display:none}}

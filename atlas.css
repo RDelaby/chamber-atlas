@@ -78,8 +78,7 @@
     background: #3a5093;
   }
 
-  /* Keep the same sky around the open figures. A translucent light layer
-     behind the artwork preserves the original graph and chamber colours. */
+  /* A light fallback for displays without the layered sky below. */
   #scene {
     background: radial-gradient(ellipse at 50% 47%, #f6fbfff5, #e1f0ffe0 50%, #cbe4ffb5);
   }
@@ -153,11 +152,44 @@
 }
 
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  /* The 3D surfaces can take slightly more blue around their edges.
-     The flat drawings keep the brighter field for fine lines and labels. */
-  #app:not(.flat) #scene:has(#canvas) {
-    background: radial-gradient(ellipse at 50% 46%, #f2f9fff2, #dcecffd9 49%, #bcdcff9e);
+  /* Screen the light into the sky itself. The stars stay bright, and the
+     blend never touches the canvas, SVG strokes or selection colours. */
+  :root {
+    --sky-field: #2b5791 var(--sky) center / cover no-repeat;
+    --figure-sky: radial-gradient(ellipse at 50% 46%, #cbe6ff, #99bfe8 39%, #5687bf 63%, #1c487d 84%, #021733),
+                  var(--sky-field);
+    --line-sky: radial-gradient(ellipse at 50% 48%, #dcedff, #c4dffc 40%, #87b1e6 65%, #315a91),
+                var(--sky-field);
   }
+  #scene {
+    background: var(--figure-sky);
+    background-blend-mode: screen, normal;
+  }
+  /* Solid surfaces need less backlighting than transparent drawings. */
+  #app:not(.flat) #scene:has(#canvas) {
+    background: radial-gradient(ellipse at 50% 46%, #81a8db, #3f6fab 32%, #0e3261 64%, #03142f),
+                var(--sky-field);
+  }
+  #scene.paired, #scene.isflat, #app.flat #scene, [data-plane] #scene,
+  .card #diagram > svg, .card #panel .picture, #view {
+    background: var(--line-sky);
+    background-blend-mode: screen, normal;
+  }
+  .card #diagram > svg, .card #panel .picture { border-radius: 11px; }
+  .card .board {
+    background: radial-gradient(#42648a6f .8px, transparent 1px) center / 20px 20px,
+                var(--line-sky);
+    background-blend-mode: normal, screen, normal;
+  }
+  /* A small backing follows short labels into the darker corners without
+     taking any space away from the drawings or camera controls. */
+  #scene :is(footer > p, #cue, #notes, #legend, #caption):not(:empty) {
+    color: #162e52;
+    background: #f3f9ffeb;
+    box-shadow: 0 0 0 5px #f3f9ffeb;
+    border-radius: 4px;
+  }
+  #app.flat #scene > #caption { width: fit-content; max-width: 96%; margin-inline: auto; }
   #scene #shade {
     background: radial-gradient(ellipse, #293e8642, #6379be24 52%, transparent 71%);
   }
@@ -169,8 +201,9 @@
   }
   #view > svg > rect:first-child[width="1460"][height="900"] {
     fill: #f4f8ff;
-    fill-opacity: .92;
+    fill-opacity: .49;
   }
+  #view text[fill="#4a6374"] { fill: #344c64; }
   :where(#view polygon.touch[fill="#f3f6f7"]) { fill: #e7effe; }
   :where(#view polygon.touch[fill="white"]) { fill: #f1f4ff; }
   /* Separate the blue neighbour from the newly blue paper. */

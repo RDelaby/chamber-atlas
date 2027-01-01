@@ -7,12 +7,12 @@
 <meta name="theme-color" content="#dfedfc">
 <meta name="description" content="Rotate a cube, build its incidence graph and recover the same geometry from cosets. Walk the chamber graph to see the stabilizers.">
 <link rel="preload" href="../dm.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../atlas.css?v=d90e71c6c8">
-<link rel="stylesheet" href="./page.css?v=5c7b712620">
+<link rel="stylesheet" href="../atlas.css?v=149235cdc4">
+<link rel="stylesheet" href="./page.css?v=eecf3845e9">
 <script defer src="./cube.js"></script>
 <script defer src="./drawing.js?v=4b80cd438a"></script>
 <script defer src="./motions.js?v=3a7107fe5b"></script>
-<script defer src="./app.js?v=dbb600f03e"></script>
+<script defer src="./app.js?v=78bfc7446f"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -41,7 +41,7 @@
  <nav id="chapters" aria-label="From incidence to cosets"></nav>
  <div class="toptools">
   <button id="restart" title="Start over" aria-label="Start over"><svg class="icon"><use href="#reset"/></svg></button>
-  <button id="theory" aria-label="Why it works" title="Why it works"><svg class="icon"><use href="#book"/></svg><span>Why it works</span></button>
+  <button id="theory" aria-label="Guide" title="Guide to this step (?)" aria-haspopup="dialog"><svg class="icon"><use href="#book"/></svg><span>Guide</span></button>
  </div>
 </header>
 <main>
@@ -89,14 +89,14 @@
   <div id="lesson"></div>
   <div id="paging">
    <button id="prev" aria-label="Previous step"><svg class="icon"><use href="#back"/></svg></button>
-   <button id="info"><svg class="icon"><use href="#book"/></svg>Explain</button>
+   <button id="info" aria-haspopup="dialog"><svg class="icon"><use href="#book"/></svg>Step guide</button>
    <button id="advance"></button>
   </div>
  </aside>
 </main>
 </div>
 <dialog id="dialog" aria-labelledby="modalHeading">
- <div class="dialogtop"><h2 id="modalHeading"></h2><button aria-label="Close dialog" id="dismiss"><svg class="icon"><use href="#close"/></svg></button></div>
+ <div class="dialogtop"><h2 id="modalHeading" tabindex="-1"></h2><button aria-label="Close dialog" id="dismiss"><svg class="icon"><use href="#close"/></svg></button></div>
  <div id="content"></div>
 </dialog>
 <div id="announce" class="sr" role="status" aria-live="polite"></div>
