@@ -32,7 +32,7 @@ const textbtn=(a,t)=>btn(a,t,'textbutton');
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 function initial(){
   return {step:0,partNo:0,expanded:false,cosetGraph:false,b:0,c:0,t:0,types:[0,1],pick:Q[0].a.slice(),rot:false,cut:-1,g:0,part:[],
-    flat:false,linksOn:false,labels:false,local:false,showChamber:false,history:[]};
+    flat:false,linksOn:false,labels:false,local:false,showChamber:false,baseVisible:true,history:[]};
 }
 let s=initial(),timer=0,cam=[34,24,1],anim=null,frameId=0,blend=0,spin=false,last=0;
 const C=()=>Q[s.c].a,B=()=>Q[s.b].a;
@@ -129,17 +129,18 @@ const stages=[
   ['Objects','Chamber'],
   ['Elements','Adjacency'],
   ['Symmetries','Stabilizer','Left coset'],
-  ['Incident pairs','Coset geometry'],
+  ['Incident pairs','Criterion','Coset geometry'],
   ['Chamber graph','Components'],
   ['Involutions','Walk','Proof']
 ];
 function step(n,hash=true,p=0){
   stop();
+  clearMotion();
   const previous=s.step,oldUnit=s.partNo;
   if(previous===n&&p===oldUnit&&hash){update();return}
   s.step=n;s.partNo=p;s.expanded=false;s.local=false;s.cut=-1;s.history=[];
   s.rot=false;s.linksOn=n>=3||n===1&&p===1;s.labels=n>0&&n<4;
-  s.cosetGraph=n===3&&p===1;
+  s.cosetGraph=n===3&&p===2;
   if(n===1&&previous!==1)s.showChamber=false;
   if(n===2){
     if(p===0&&s.c===s.b)s.c=moves[s.b][0];
@@ -265,7 +266,7 @@ function cosetLesson(){
       block('The action of a symmetry '+math('<i>g</i>'),
         '<div class="actions presets">'+btn('origin','Identity','',press(!g))+btn('neighbour 0','Reflection','',press(g===r))+btn('sym '+a,'Rotation','',press(g===a))+'</div>'+
         para(motion.detail,'small')+comparison(g,false)+
-        note('Select an element on the cube to change the image chamber. Dragging only changes the viewpoint.')+
+        note('Choose a symmetry to see the vertices move. The dashed triangle marks the base chamber. The gold triangle moves to its image.')+
         btn('inspect '+g,'Compare base and image','whole'))+
       box('<h3>Strict transitivity on chambers</h3>'+para('For every chamber there is <b>exactly one</b> element of '+math('<i>G</i>')+' sending the base chamber to it. The 12 edges, each with two endpoints and two incident faces, give 48 chambers.')+
         textbtn('proof48','Why does this symmetry exist and why is it unique?'));
@@ -301,18 +302,20 @@ function intersections(){
   const formula=ids.map(i=>'C('+tag(i)+')').join(' ∩ ')+' = '+(good.length?seq(good):'∅');
   const filter=t=>'<div class="stack">'+row('<b>Coset of '+obj(s.pick[t])+'</b>',note('From '+obj(B()[t])))+
     '<div class="indexes '+letters[t]+'">'+coset(s.pick[t]).map(g=>btn('sym '+g,sgn(g),(good.includes(g)?'current ':'')+(s.g===g?'picked':''),'title="'+idLabel(g)+'" aria-label="'+idLabel(g)+'"')).join('')+'</div></div>';
-  if(!s.partNo)return head('Incidence as intersection','We have a coset for each of the 8 vertices, 12 edges and 6 faces. When should two of these 26 nodes be adjacent? For different types, the criterion is a <b>nonempty intersection</b>.')+
-    '<div class="stack target-choice">'+tabs('pair',[['01','Vertex · edge'],['02','Vertex · face'],['12','Edge · face']],s.types.join(''))+
-    choose(s.types,s.pick)+'<div class="actions">'+btn('example yes','Incident pair')+btn('example no','Nonincident pair')+'</div></div>'+
+  if(!s.partNo)return head('Incidence as intersection','We have a coset for each of the 8 vertices, 12 edges and 6 faces. When should two of these 26 nodes be adjacent to recover the incidence graph of the cube?')+
+    '<div class="stack target-choice">'+tabs('example',[['yes','Incident pair'],['no','Nonincident pair']],good.length?'yes':'no')+
+      note('Compare the two rows. A symmetry in both cosets appears in gold.')+'</div>'+
     block('',s.types.map(filter).join(''))+
-    box('<h3>'+(good.length?'Incident · two common symmetries':'Nonincident · no common symmetry')+'</h3>'+eq(formula)+
-      para(good.length?math(sgn(s.g))+' sends '+obj(u)+' to '+obj(a)+' and '+obj(v)+' to '+obj(d)+'. The same symmetry sends both elements of the base pair to the selected pair.':'No symmetry sends the incident base pair '+obj(u)+' and '+obj(v)+' to '+obj(a)+' and '+obj(d)+' together.')+
-      (good.length?textbtn('inspect '+s.g,'See both images together'):''),
-      good.length>0)+
-    block('Why the criterion works',
-      para('<b>From intersection to incidence.</b> A common symmetry sends the incident base pair to the selected pair. Automorphisms preserve incidence.')+
-      para('<b>From incidence to intersection.</b> If the selected pair is incident, incidence transitivity gives a single symmetry taking the base pair to it. This symmetry belongs to both cosets.')+
-      textbtn('proof','See the argument in notation'));
+    box(eq(formula)+para(good.length?'The cosets intersect, so '+obj(a)+' and '+obj(d)+' are adjacent.':'The cosets are disjoint, so '+obj(a)+' and '+obj(d)+' are not adjacent.'),good.length>0);
+  if(s.partNo===1)return head('Why the criterion works','Two nodes of different types are adjacent exactly when their cosets have a <b>nonempty intersection</b>.')+
+    '<div class="stack target-choice">'+tabs('pair',[['01','Vertex · edge'],['02','Vertex · face'],['12','Edge · face']],s.types.join(''))+
+    choose(s.types,s.pick)+eq(formula)+'</div>'+
+    block('From intersection to incidence',
+      para('Any symmetry in both cosets sends '+obj(u)+' to '+obj(a)+' and '+obj(v)+' to '+obj(d)+'. The base pair is incident, and automorphisms preserve incidence. Its image is therefore incident.'))+
+    block('From incidence to intersection',
+      para('If '+obj(a)+' and '+obj(d)+' are incident, <b>incidence transitivity</b> gives a single symmetry taking the base pair to them. It belongs to both cosets.'))+
+    box(para(good.length?'For this pair, '+math(sgn(s.g))+' sends '+obj(u)+' to '+obj(a)+' and '+obj(v)+' to '+obj(d)+' simultaneously.':'Here the intersection is empty. If the elements were incident, the second implication would give a common symmetry.')+
+      (good.length?textbtn('inspect '+s.g,'See both images together'):textbtn('example yes','Show an incident pair')),good.length>0);
   const total=s.reconstructed.length,miss=links.filter(([i,j])=>!s.reconstructed.some(([a,b])=>a===i&&b===j)).length;
   return head('The coset geometry','Replace every element by its typed left coset. Join two nodes of different types when the cosets intersect. The resulting graph is the incidence graph of the <b>coset geometry</b>.')+
     block('The two incidence graphs',tabs('rebuild',[[0,'Cube elements'],[1,'Cosets']],+s.cosetGraph)+
@@ -470,16 +473,93 @@ function controls(){
   const layer=(act,name,pressed)=>btn(act,'<span class="tick">'+icon('check')+'</span>'+name,'',press(pressed));
   $('layers').innerHTML=s.flat?'':(s.step<=2?'':layer('links',dual?'Triangles':'Incidences',s.linksOn))+layer('labels',dual?'Numbers':'Labels',s.labels);
   $('legend').classList.toggle('dual',dual);
-  $('legend').innerHTML=types.map(t=>'<span class="'+letters[t]+(s.cut===t?' removed':'')+'"><i></i>'+(dual?'Change '+noun[t]:[8,12,6][t]+' '+plural[t])+'</span>').join('');
+  $('playback').hidden=!motion;
+  if(motion){
+    $('legend').innerHTML=btn('reference',triangleKey(true)+'Base chamber','base-key',press(s.baseVisible)+' title="Show or hide the base chamber"')+
+      '<span>'+triangleKey(false)+'Image chamber</span>';
+    syncPlayback();
+  }else $('legend').innerHTML=types.map(t=>'<span class="'+letters[t]+(s.cut===t?' removed':'')+'"><i></i>'+(dual?'Change '+noun[t]:[8,12,6][t]+' '+plural[t])+'</span>').join('');
   const outside=s.flat&&!dual&&C().includes(6)&&C().includes(25)&&C().includes(14);
   $('cue').innerHTML=first?icon('drag')+'Drag to rotate · Select an element':paired?(s.showChamber?'Choose a triangle in either drawing':'Select an element in either drawing'):s.flat?(dual?'Select a chamber · Keys 1–3 move':outside?'This chamber is the outer triangle.':'Select a node or an edge · 26 nodes and 72 edges'):
       icon('drag')+'Drag to rotate · F to find';
   if(s.step===3&&!s.flat&&!incidentSet(chosen()))$('cue').textContent='Use Flat graph to see both targets';
   $('hover').hidden=true;
 }
+// The chamber computation always uses the exact permutation. This clock only
+// affects its illustration. Replaying a symmetry starts again at the base.
+const triangleKey=base=>'<svg width="23" height="21" viewBox="0 0 25 23" aria-hidden="true"><path d="M2 20V3L23 20Z" stroke-linejoin="round" stroke-width="2.2" '+(base?'fill="#89e6eb" stroke="#006574" stroke-dasharray="4 2"':'fill="#ffcf48" stroke="#865711"')+'/></svg>';
+let flight=null;
+function clearMotion(){flight=null}
+function syncPlayback(){
+  const u=flight?clamp(flight.u,0,1):1;
+  const pct=Math.round(u*100)+'%';
+  const playing=flight&&flight.running;
+  const title=playing?'Pause':flight&&u<1?(u?'Resume':'Play'):'Replay';
+  const control=$('playMotion');
+  if(control.dataset.mode!==title){
+    control.dataset.mode=title;
+    control.innerHTML=icon(playing?'pause':title==='Replay'?'reset':'play')+title;
+  }
+  $('motionTime').value=Math.round(u*1000);
+  $('motionTime').setAttribute('aria-valuetext',pct);
+  $('motionPercent').textContent=pct;
+}
+function chooseMotion(play){
+  const kind=CubeMotion.describe(s.g).kind;
+  const ms=kind==='identity'?1150:kind==='rotoreflection'?4200:2450;
+  // Finish any change of viewpoint before the symmetry begins.
+  const wait=anim?anim.ms:0;
+  flight={u:0,running:play,ms,start:performance.now()+wait+150};
+  syncPlayback();draw();
+  if(play)request();
+}
+function pauseMotion(){
+  if(!flight?.running)return;
+  if(flight.u>=1)clearMotion();
+  else flight.running=false;
+  syncPlayback();draw();
+}
+function clockMotion(now){
+  if(!flight?.running)return;
+  // Briefly hold the travelling labels at their destinations before
+  // restoring the fixed labels of the reference cube.
+  flight.u=Math.max(0,(now-flight.start)/flight.ms);
+  if(flight.u>=1.21)clearMotion();
+  syncPlayback();
+}
+$('playMotion').onclick=()=>{
+  if(s.step!==2)return;
+  if(flight?.running){pauseMotion();return}
+  stop();
+  if(!flight||flight.u>=1){chooseMotion(true);return}
+  flight.start=performance.now()-flight.ms*flight.u;
+  flight.running=true;
+  syncPlayback();request();
+};
+$('motionTime').oninput=e=>{
+  if(s.step!==2)return;
+  stop();
+  if(anim){cam=anim.to;anim=null;blend=0}
+  const u=clamp(Number(e.target.value)/1000,0,1);
+  if(u===1)clearMotion();
+  else{
+    if(!flight)chooseMotion(false);
+    flight.running=false;flight.u=u;
+  }
+  syncPlayback();draw();
+};
+function motionFrame(state,camera,flat,u,prefix){
+  if(u==null||u>=1.21)return paint(state,camera,flat,prefix);
+  const frame=paint({...state,progress:Math.min(1,u)},camera,flat,prefix);
+  if(u<=1.10)return frame;
+  const k=clamp((u-1.10)/.11,0,1);
+  const rest=paint(state,camera,flat,prefix+'landing-');
+  return '<g opacity="'+(1-k)+'">'+frame+'</g><g opacity="'+k+'">'+rest+'</g>';
+}
 function draw(){
-  const state=s.step===2?{...s,motion:s.g}:s;
-  $('figure').innerHTML=paint(state,cam,blend);
+  if(s.step!==2){$('figure').innerHTML=paint(s,cam,blend);return}
+  $('figure').innerHTML=motionFrame({...s,motion:s.g},cam,blend,flight?.u,'cube-');
+  $('cue').innerHTML=flight?(s.labels?'Moving labels show their starting vertices.':'The gold triangle follows the symmetry.'):icon('drag')+'Drag to rotate · F to find';
 }
 function tick(now){
   frameId=0;
@@ -491,8 +571,8 @@ function tick(now){
     blend=anim.flat0+(anim.flat1-anim.flat0)*k;
     if(t===1){cam=anim.to;blend=anim.flat1;anim=null}
   }
-  draw();
-  if(anim||spin)request();
+  clockMotion(now);draw();
+  if(anim||spin||flight?.running)request();
 }
 function request(){if(!frameId)frameId=requestAnimationFrame(tick)}
 function tween(to,ms=420){
@@ -505,11 +585,22 @@ function setDrawing(flat){
   if(blend!==Number(flat))tween(cam,520);
   else{anim=null;draw()}
 }
+function motionCamera(){
+  // Give all three examples the same frame so a change of camera cannot
+  // be mistaken for a rotation. All three chambers lie on the base face.
+  const mirror=symmetry(moves[s.b][0]);
+  const turn=product(mirror,symmetry(moves[s.b][1]));
+  if(!s.partNo&&[0,mirror,turn].includes(s.g))return CubeMotion.aim(mirror,image(mirror));
+  return CubeMotion.aim(s.g,s.c);
+}
 function reveal(force=false){
   if(s.flat)return;
   if(s.step===2){
-    const [yaw,pitch,scale]=CubeMotion.aim(s.g,s.c);
+    const [yaw,pitch,scale]=motionCamera();
     const diff=((yaw-cam[0])%360+540)%360-180;
+    if(!blend&&Math.abs(diff)<.01&&Math.abs(pitch-cam[1])<.01&&Math.abs(scale-cam[2])<.001){
+      anim=null;return;
+    }
     tween([cam[0]+diff,pitch,scale],Math.min(660,310+2*Math.abs(diff)));
     return;
   }
@@ -553,7 +644,46 @@ function walk(){
   if(!reduce)timer=setInterval(advance,1100);
   advance();
 }
+// The example uses its own clock and camera. Closing the proof leaves the
+// chosen symmetry, the user's viewpoint and the main scrubber untouched.
+let example=null;
+function showLeg(index,replay=false){
+  const legs=CubeMotion.route(s.b,s.c);
+  const {type,from,to,g}=legs[index],before=Q[from].a,after=Q[to].a;
+  const motion=CubeMotion.describe(g);
+  const count=legs.length-2;
+  const title='Match the '+noun[type]+(!type&&count>1?' · turn '+(index+1)+' of '+count:'');
+  const explanation=g===0?'The '+noun[type]+' already matches. No motion is needed.':
+    [ 'This quarter-turn sends '+obj(before[0])+' to '+obj(after[0])+'. The axis joins the centres of two opposite faces.',
+      'A turn of '+math('2π/3')+' about the body diagonal fixes '+obj(after[0])+' and sends '+obj(before[1])+' to '+obj(after[1])+'.',
+      'The mirror contains the edge '+obj(after[1])+'. It fixes '+obj(after[0])+' and '+obj(after[1])+' and exchanges '+obj(before[2])+' and '+obj(after[2])+'.'
+    ][type];
+  const last=index===legs.length-1;
+  const line=(label,ids)=>'<span class="mapping-label">'+label+'</span>'+ids.map(i=>obj(i,true)).join('');
+  const automatic=g!==0&&(!reduce||replay);
+  modal('Step '+(index+1)+' of '+legs.length+' · '+title,
+    '<div class="worked">'+para(explanation)+
+    '<svg id="legFigure" viewBox="0 0 800 680" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="'+motion.title+'"></svg>'+
+    '<div class="mapping">'+line('Before',before)+line('After',after)+'</div>'+
+    '<div class="actions">'+btn('exampleLeg '+(index-1),'Previous','',index===0?'disabled':'')+
+    (g?btn('repeatLeg '+index,icon('reset')+'Replay'):'')+
+    (last?btn('proof48','Back to proof','primary'):btn('exampleLeg '+(index+1),'Next step '+icon('next'),'primary'))+'</div>'+
+    note('The dashed triangle marks the start of this step. The gold triangle shows its image.')+'</div>');
+  const state={b:from,c:to,t:0,step:2,partNo:0,labels:true,baseVisible:true,motion:g};
+  const cam=CubeMotion.aim(g,to);
+  const svg=$('legFigure');
+  const start=performance.now()+220;
+  const render=now=>{
+    if(example!==svg||!$('dialog').open)return;
+    const u=automatic?Math.max(0,(now-start)/2300):1.21;
+    svg.innerHTML=motionFrame(state,cam,0,u,'leg-');
+    if(u<1.21)requestAnimationFrame(render);
+  };
+  example=svg;
+  render(performance.now());
+}
 function modal(title,body){
+  example=null;
   $('modalHeading').textContent=title;
   $('content').innerHTML=body;
   if(!$('dialog').open)$('dialog').showModal();
@@ -580,10 +710,17 @@ function proof(n=s.step){
       'An incident triple gives a triangle. Conversely, every triangle has three distinct colours, so it represents a chamber. Each of the six square faces splits into eight such triangles, for a total of 48.',
       'To draw the incidence graph in the plane, choose one triangle as the exterior region. It is still a chamber. In Chambers mode, select the region outside the large triangle to find it on the cube.'),
     ()=>s.partNo===0?section('Why is the action strictly transitive?',
-      '<b>Existence.</b> At the vertex of a chamber, order the three outgoing edges. Take the chamber edge first, the other edge of the chosen face second, and the edge leaving that face third. These give three perpendicular directions.',
-      'Do the same at the target chamber. There is a rigid motion matching the first ordered corner to the second, allowing a reflection if needed. It carries the whole cube onto itself.',
-      '<b>Uniqueness.</b> An automorphism fixing the base chamber fixes its vertex and each of these three edges. It therefore fixes the three neighbouring vertices. Each pair of neighbours has just one other common neighbour besides the base vertex. Those three further vertices are fixed too, and so is the last vertex. Edges and faces are determined by their vertices.',
-      'If two automorphisms take the base chamber to the same chamber, applying one followed by the inverse of the other fixes the base chamber. Thus the two automorphisms coincide. This proves that the 48 geometric symmetries exhaust the type-preserving automorphisms.')+
+      'We want to send the base chamber '+triple(base)+' to '+triple(C())+'. The same construction works for any two chambers.')+
+      section('Existence',
+      '<b>1. Match the vertex.</b> Take a path along the edges of the cube from the base vertex to the target vertex. To move along one edge, choose a square face containing it. Turn the cube by '+math('π/2')+' about the line through the centres of that face and its opposite. Choose the direction that takes the current vertex to the next one. Repeat for each edge of the path.',
+      '<b>2. Match the edge.</b> The image edge now meets the target vertex. A turn of '+math('2π/3')+' about the body diagonal through that vertex fixes it and cycles the three edges there. If the edge needs to move, one such turn in the appropriate direction brings it to the target edge.',
+      '<b>3. Match the face.</b> Only two faces contain the target edge. If the image face is already correct, we are done. Otherwise reflect in the plane containing the target edge and the centre of the cube. It bisects the angle between the two faces and exchanges them while fixing every point of the edge, including the target vertex.',
+      'Composing these symmetries sends the entire base chamber to the target chamber.',
+      '<div>'+btn('exampleLeg 0','Animate this construction','primary whole')+'</div>')+
+      section('Uniqueness',
+      'Suppose an automorphism fixes the base chamber. At its vertex it fixes the chosen edge, the other edge of the chosen face, and the only remaining edge. It therefore fixes the three neighbouring vertices.',
+      'Each pair of neighbours has just one other common neighbour besides the base vertex. Those three further vertices are fixed too, and so is the last vertex. Edges and faces are determined by their vertices, so the automorphism is the identity.',
+      'If two automorphisms take the base chamber to the same chamber, applying one followed by the inverse of the other fixes the base chamber. The two automorphisms must therefore coincide.')+
       section('Why incidence transitivity follows',
       'Every incident pair extends to a chamber. Extend both pairs, then use a symmetry carrying the first chamber to the second. Its action on the two chosen types is the required action on the pairs.'):
       section('Representing an element by symmetries',
@@ -656,9 +793,15 @@ function act(cmd){
   if(action==='step'){step(i);return}
   if(action==='jump'){step(s.step,true,i);return}
   if(action==='walk'){setSpin(false);walk();return}
+  if(action==='reference'){
+    s.baseVisible=!s.baseVisible;
+    controls();draw();return
+  }
   const playing=!!timer;
   stop();
   if(playing)update();
+  if(['proof','proof48','inspect','matrix'].includes(action))pauseMotion();
+  if(action==='exampleLeg'||action==='repeatLeg'){showLeg(i,action==='repeatLeg');return}
   if(action==='proof'){proof();return}
   if(action==='proof48'){proof(2);return}
   if(action==='inspect'){inspect(i);return}
@@ -671,6 +814,7 @@ function act(cmd){
     s.showChamber=!!i;s.local=false;
     update(true);reveal(false);return
   }
+  if(s.step===2)clearMotion();
   if(action==='local')s.local=!s.local;
   if(action==='neighbour')selectChamber(moves[s.b][i]);
   if(action==='rebuild')s.cosetGraph=!!i;
@@ -732,7 +876,11 @@ function act(cmd){
   if(action==='chamber')selectChamber(image(i));
   if(action==='origin')selectChamber(s.step===5||s.cut===-1?s.b:image(Math.min(...s.part.map(symmetry))));
   if(s.step!==3)s.g=symmetry(s.c);
-  update();reveal(false);
+  const demonstrate=s.step===2&&['origin','neighbour','sym','take','move'].includes(action);
+  update();
+  if(demonstrate&&!s.g&&!blend)anim=null;
+  else reveal(false);
+  if(demonstrate&&!reduce)chooseMotion(true);
 }
 $('chapters').innerHTML=titles.map((title,i)=>btn('step '+i,'<span>'+(i+1)+'</span>'+title,'','aria-label="'+title+'"')).join('');
 document.addEventListener('click',e=>{
@@ -750,14 +898,14 @@ $('dialog').onclick=e=>{
 $('advance').onclick=()=>s.partNo+1<stages[s.step].length?step(s.step,true,s.partNo+1):step((s.step+1)%titles.length);
 $('prev').onclick=()=>s.partNo?step(s.step,true,s.partNo-1):step(s.step-1,true,stages[s.step-1].length-1);
 $('restart').onclick=()=>{
-  stop();s=initial();cam=[34,24,1];blend=0;anim=null;
+  stop();clearMotion();s=initial();cam=[34,24,1];blend=0;anim=null;
   location.hash='cube';update(true);
 };
 $('flat').onclick=()=>{if(!s.flat)act('view')};
 $('solid').onclick=()=>{if(s.flat)act('view')};
 $('find').onclick=()=>{stop();update();reveal(true)};
 $('home').onclick=()=>{stop();update();if(s.step===2)reveal(true);else tween([34,24,1])};
-$('spin').onclick=()=>{pauseWalk();update();setSpin(!spin)};
+$('spin').onclick=()=>{pauseWalk();pauseMotion();update();setSpin(!spin)};
 function zoom(f){
   stop();anim=null;blend=0;cam[2]=clamp(cam[2]*f,.66,1.55);update();
 }
@@ -796,7 +944,7 @@ svg.onpointerdown=e=>{
 svg.onpointermove=e=>{
   if(!drag){
     const cmd=actionAt(e);
-    $('hover').hidden=!cmd||spin||!!anim||e.pointerType==='touch';
+    $('hover').hidden=!cmd||spin||!!anim||!!flight||e.pointerType==='touch';
     if(cmd)$('hover').textContent=cursorText(cmd);
     return;
   }

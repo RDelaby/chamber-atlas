@@ -73,10 +73,71 @@ function defs(prefix){
     grad('honey','#ffed99','#ffbf36')+'<radialGradient cx="50%" cy="50%" r="50%" id="'+prefix+'shadow"><stop offset="0" stop-color="#364776" stop-opacity=".26"/><stop offset="1" stop-color="#465d8b" stop-opacity="0"/></radialGradient></defs>';
 }
 const asUrl=(id,pre)=>'url(#'+pre+id+')';
+// Fixed geometry supplies the reference positions. During the demonstration
+// only copies of the numbered vertices and the selected triangle travel.
+const teal='#006574';
+function referenceTriangle(tri,shared){
+  const closed=tri.concat([tri[0]]);
+  return '<g data-base-chamber="" pointer-events="none">'+
+    (shared?'':poly(tri,'#62e3ee',0,'none','fill-opacity=".52"'))+
+    line(closed,'white',7,'stroke-opacity=".92"')+
+    line(closed,teal,4.6,'stroke-dasharray="10 8"')+
+    tri.map(p=>dot(p,5,teal,'white',1.8)).join('')+'</g>';
+}
+function travelling(s,view3,progress,url){
+  const {motion:g,b,labels}=s,{project,depth}=view3;
+  const {position,describe}=root.CubeMotion;
+  const {kind,normal}=describe(g);
+  const base=Q[b].a;
+  const point=(i,t)=>project(position(g,O[i].p,t));
+  const triangle=base.map(i=>point(i,progress));
+  const vertices=O.slice(0,8).map(o=>{
+    const p=position(g,o.p,progress);
+    return {i:o.id,p:project(p),z:depth(p)};
+  }).sort((a,b)=>a.z-b.z);
+  let paths='',markers='';
+  for(const {i,p} of vertices){
+    const primary=i===base[0],end=Q[g].perm[i];
+    if(end!==i){
+      // A short trail gives the direction even when a pair shares one track.
+      const trail=Array.from({length:15},(_,j)=>point(i,Math.max(0,progress-.20*(1-j/14))));
+      paths+=line(trail,'white',primary?8:5,'opacity=".72"')+
+        line(trail,primary?'#b32325':'#ba3549',primary?4.8:2.7,'opacity=".8"');
+    }
+    const r=primary?23:labels?18:11;
+    // Reflected partners really coincide on the plane. Slide only their
+    // name tags apart at that instant, leaving a pin at the exact position.
+    let tagPoint=p,pin='';
+    if(normal&&labels){
+      const start=position(g,O[i].p,kind==='rotoreflection' ? .5 : 0);
+      const signed=start.reduce((sum,x,j)=>sum+x*normal[j],0);
+      if(Math.abs(signed)>.001){
+        const mid=start.map((x,j)=>x-signed*normal[j]);
+        const a=project(mid),b=project(start),dx=b[0]-a[0],dy=b[1]-a[1];
+        const d=Math.hypot(dx,dy),gap=Math.hypot(p[0]-a[0],p[1]-a[1]);
+        const k=Math.max(0,1-gap/48),offset=34*k*k*(3-2*k);
+        if(offset>.01&&d>1e-4){
+          tagPoint=[p[0]-dy/d*offset,p[1]+dx/d*offset];
+          pin=line([p,tagPoint],ink,2.4)+dot(p,5,col[0],'white',1.6);
+        }
+      }
+    }
+    const pulse=kind==='identity'?Math.sin(Math.PI*progress):0;
+    const ring=primary?dot(tagPoint,r+5,gold,ink,2):'';
+    markers+='<g data-traveller="'+i+'">'+pin+ring+
+      (pulse?dot(p,r+5+11*pulse,'none','#ad2a3e',2.8,'opacity="'+pulse+'"'):'')+
+      dot(tagPoint,r,col[0],'#fff',2.6)+(labels||primary?label(tagPoint,svgTag(i),primary?21:18):'')+'</g>';
+  }
+  const moving=poly(triangle,url('honey'),4,'#885b13','fill-opacity=".93"')+
+    triangle.slice(1).map((p,t)=>dot(p,8,col[t+1],'white',2.4)).join('');
+  return '<g data-journey="" pointer-events="none">'+paths+moving+markers+'</g>';
+}
 function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
   const {step,c,b,cut,labels,local,linksOn}=s;
   const view3=view(...cam), dual=step>=4;
   const flat=blend>=1, onsurface=blend===0;
+  const demo=step===2&&s.motion!=null&&onsurface;
+  const travellingNow=demo&&s.progress!=null;
   const paired=step===1,cells=paired&&s.showChamber,neighbourhood=paired&&!cells&&(s.partNo===1||local);
   const showLines=paired?flat||cells:linksOn||blend>0;
   const P=O.map((o,i)=>pair(view3.project(o.p),planar[i],dual?0:blend));
@@ -96,13 +157,17 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
     img+='<g opacity="'+(1-blend)+'"><ellipse cx="400" cy="621" rx="291" ry="50" opacity=".58" fill="'+url('shadow')+'"/>';
     for(const id of view3.front){
       const o=O[id],vs=o.vs.map(v=>P[v]);
-      const fill=selected.includes(id)&&!dual?'mint':o.p[1]>0?'top':o.p[0]!==0?'side':'front';
+      const fill=selected.includes(id)&&!dual&&!travellingNow?'mint':o.p[1]>0?'top':o.p[0]!==0?'side':'front';
       const face=poly(vs,url(fill),3,'#334d77');
       img+=dual||cells?face:group('obj',id,name(id),face);
     }
     if(!dual){
-      for(const e of edges)if(has(e.id)){
-        const end=e.vs.map(i=>P[i]),active=selected.includes(e.id);
+      for(const e of edges)if(has(e.id)||travellingNow){
+        const end=e.vs.map(i=>P[i]),active=selected.includes(e.id)&&!travellingNow;
+        if(!has(e.id)){
+          img+=line(end,'#455f85',2.3,'stroke-dasharray="7 7" opacity=".52" pointer-events="none"');
+          continue;
+        }
         const segment=line(end,active?col[1]:ink,active?9:3.3);
         img+=cells?segment:group('obj',e.id,name(e.id),segment+line(end,ink,paired?30:22,'stroke-opacity="0"'));
       }
@@ -118,8 +183,8 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
       if(outside)img+=outsideRegion(tri,url('honey'),'opacity=".76"');
       img+=label([115,54],'Outer chamber',22,outside?'#694400':'#405779');
     }
-    if(valid&&(showFace(target[2])||blend>0)&&!(outside&&flat)){
-      const opacity=(step===2||step===3&&s.types.length===2?.48:1)*(outside?1-blend:1);
+    if(valid&&!travellingNow&&(demo||showFace(target[2])||blend>0)&&!(outside&&flat)){
+      const opacity=demo ? .95 : (step===2||step===3&&s.types.length===2 ? .48 : 1)*(outside?1-blend:1);
       const triangle=poly(tri,url('honey'),3.5,'#885b13','opacity="'+opacity+'"');
       img+=cells?triangle:group('flag',c,step<3?chamberName(c):'Chamber '+chamberId(c),triangle);
     }
@@ -144,6 +209,11 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
     for(const o of O){
       const i=o.id,sel=selected.includes(i),main=nodesOnly&&i===focus||step===2&&sel;
       if(onsurface&&!has(i))continue;
+      if(travellingNow){
+        objects+=group('obj',i,name(i),dot(P[i],o.t?5:7,o.t?col[o.t]:'#fff',ink,1.5,'opacity=".4"')+
+          dot(P[i],18,ink,'none',0,'fill-opacity="0"'));
+        continue;
+      }
       if(intro&&o.t!==s.t){
         if(!o.t)objects+=group('obj',i,name(i),dot(P[i],20,ink,'none',0,'fill-opacity="0"'));
         continue;
@@ -210,7 +280,9 @@ function paint(s,cam,blend=s.flat?1:0,pre='cube-'){
     }
   }
   const motion=s.motion!=null&&!blend?root.CubeMotion.overlay(s.motion,cam):'';
-  return img+path+motion+objects+over;
+  const reference=demo&&s.baseVisible?referenceTriangle(Q[b].a.map(i=>P[i]),b===c):'';
+  const tokens=travellingNow?travelling(s,view3,s.progress,url):'';
+  return img+path+motion+reference+objects+over+tokens;
 }
 root.CubeDrawing={paint,aimAt,view,tag,planar,chamberPoints};
 })(globalThis);

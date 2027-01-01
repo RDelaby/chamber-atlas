@@ -8,11 +8,11 @@
 <meta name="description" content="Rotate a cube, build its incidence graph and recover the same geometry from cosets. Walk the chamber graph to see the stabilizers.">
 <link rel="preload" href="../dm.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="../atlas.css?v=f971f47178">
-<link rel="stylesheet" href="./page.css?v=ebeb4b6bb6">
+<link rel="stylesheet" href="./page.css?v=3e5d7434df">
 <script defer src="./cube.js"></script>
-<script defer src="./drawing.js?v=42b08c2071"></script>
-<script defer src="./motions.js?v=ff61fc31c8"></script>
-<script defer src="./app.js?v=937963ae91"></script>
+<script defer src="./drawing.js?v=4a39572070"></script>
+<script defer src="./motions.js?v=3a7107fe5b"></script>
+<script defer src="./app.js?v=65d9189729"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -69,6 +69,11 @@
    <div id="hover" hidden></div>
   </div>
   <div id="legend"></div>
+  <div id="playback" role="group" aria-label="Symmetry animation" hidden>
+   <button id="playMotion"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Replay</button>
+   <input id="motionTime" type="range" min="0" max="1000" value="1000" aria-label="Symmetry progress">
+   <output id="motionPercent" for="motionTime" aria-live="off">100%</output>
+  </div>
   <div class="foot">
    <div id="cue"></div>
    <div class="tools" id="camera">

@@ -74,6 +74,60 @@ function classify(f){
 const descriptions=flags.map(classify);
 const describe=g=>descriptions[g];
 
+// Interpolate in space before projecting. Only the endpoints of a mirror
+// crossing are isometries. Each token keeps its tangential coordinates
+// while its signed distance to the mirror changes from d to -d.
+function position(g,p,t){
+  const m=describe(g);
+  const ease=x=>(1-Math.cos(Math.PI*Math.max(0,Math.min(x,1))))/2;
+  const both=m.kind==='rotoreflection';
+  if(m.kind==='inversion')return scale(p,1-2*ease(t));
+  let q=p;
+  if(m.axis){
+    const theta=m.angle*ease(both?t*2:t);
+    const u=m.axis,c=Math.cos(theta);
+    q=sum(sum(scale(p,c),scale(cross(u,p),Math.sin(theta))),scale(u,(1-c)*dot(u,p)));
+  }
+  if(m.normal){
+    const d=dot(q,m.normal);
+    q=sum(q,scale(m.normal,-2*d*ease(both?2*t-1:t)));
+  }
+  return q;
+}
+
+// Construct a symmetry by successively matching a vertex, an edge and
+// a face. Each leg starts at the preceding image, so skipped operations
+// can be displayed as identity steps without changing the construction.
+function route(base,target){
+  const {product}=root.Cube;
+  const goal=flags[target].a,legs=[];
+  let c=base;
+  function append(type,g){
+    const to=product(g,c);
+    legs.push({type,from:c,to,g});
+    c=to;
+  }
+  // Change one mismatching sign at a time, following a shortest path in the
+  // cube graph. Either square containing the chosen edge gives a quarter-turn.
+  const end=objects[goal[0]].p;
+  for(let k=0;k<3;k++){
+    const [v,,face]=flags[c].a,start=objects[v].p;
+    if(start[k]===end[k])continue;
+    const choices=flags.filter(f=>{
+      if(f.det<0||describe(f.id).radians!=='π/2')return false;
+      const q=objects[f.perm[v]].p;
+      return q.every((x,j)=>x===(j===k?end[j]:start[j]));
+    });
+    append(0,(choices.find(f=>f.perm[face]===face)||choices[0]).id);
+  }
+  if(!legs.length)append(0,0);
+  const e=flags[c].a[1];
+  append(1,flags.find(f=>f.det===1&&f.perm[goal[0]]===goal[0]&&f.perm[e]===goal[1]).id);
+  const face=flags[c].a[2];
+  append(2,flags.find(f=>f.perm[goal[0]]===goal[0]&&f.perm[goal[1]]===goal[1]&&f.perm[face]===goal[2]).id);
+  return legs;
+}
+
 // Within a view showing the image chamber, keep enough obliqueness to
 // see the plane as a surface and the axis as a line. The selected face
 // is always towards the viewer. The camera can still be dragged freely.
@@ -218,5 +272,5 @@ function overlay(g,cam){
   if(m.kind==='inversion')svg+=inversion(projection);
   return '<g aria-hidden="true" pointer-events="none" stroke-linecap="round" stroke-linejoin="round">'+svg+'</g>';
 }
-root.CubeMotion={describe,aim,overlay};
+root.CubeMotion={describe,aim,overlay,position,route};
 })(globalThis);
