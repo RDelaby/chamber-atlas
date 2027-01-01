@@ -170,7 +170,10 @@ function step(n,hash=true,p=0){
   const targetHash='#'+paths[n]+(p?'/'+(p+1):'');
   if(hash&&location.hash!==targetHash)location.hash=targetHash;
   if(previous===2&&n!==2)cam[2]=1;
-  const flat=n>=4?s.chambersFlat:n===3;
+  // Start Intersections on the cube. Keep the chosen view for the criterion
+  // and open the flat graph for the comparison of the two incidence graphs.
+  const keepPairView=n===3&&p===1&&previous===3&&oldUnit===0;
+  const flat=n>=4?s.chambersFlat:s.cosetGraph||(keepPairView&&s.flat);
   if(n===1)blend=0;
   s.flat=flat;
   if((n>=4)!==(previous>=4))blend=Number(flat);
